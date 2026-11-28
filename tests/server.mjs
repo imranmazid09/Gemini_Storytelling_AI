@@ -10,7 +10,7 @@ import { aiFailure } from '../netlify/lib/ai-errors.mjs';
 globalThis.__blobs = new Map(); globalThis.__responses = []; globalThis.__prompts = [];
 globalThis.Netlify = { env: { get: key => key === 'GEMINI_API_KEY' ? 'test-key-never-used' : undefined } };
 await build({ entryPoints: ['netlify/functions/coach.mts', 'netlify/functions/record.mts'], outdir: '.test-functions', bundle: true, platform: 'node', format: 'esm', alias: { '@google/genai': './tests/ai-mock.mjs', '@netlify/blobs': './tests/blobs-mock.mjs' } });
-const { coach, default: streamCoach } = await import('../.test-functions/coach.js');
+const { default: coach } = await import('../.test-functions/coach.js');
 const { default: record } = await import('../.test-functions/record.js');
 const context = { deploy: { context: 'test' } };
 const request = data => new Request('https://test.storylab/api', { method: 'POST', body: JSON.stringify(data) });
@@ -35,7 +35,7 @@ __responses.push({ ...generated, audience: '' }, generated);
 let response = await coach(request({ action: 'brief', payload: { previousClient: 'Old Fictional Client' }, session }), context);
 assert.equal(response.status, 200); let output = await response.json();
 assert(output._receipt); assert.equal(__prompts.length, 2);
-assert.equal(__prompts.at(-1).config.thinkingConfig.thinkingLevel, 'LOW', 'Brief drafting uses the same bounded-latency setting as content drafting.');
+assert.equal(__prompts.at(-1).config.thinkingConfig.thinkingLevel, 'MINIMAL', 'Interactive drafting minimizes thinking latency within the site execution limit.');
 assert.equal(__clientOptions.httpOptions?.retryOptions, undefined, 'Leave the SDK retry wrapper unset so HTTP error statuses are preserved.');
 __responses.push(Object.assign(new Error('Temporary overload'), { status: 503 }), generated);
 response = await coach(request({ action: 'brief', payload: { previousClient: 'Old Fictional Client' }, session }), context);
@@ -48,7 +48,7 @@ const feedback = { alignment: { status: 'Off brief', summary: 'Missing client ro
 __responses.push(feedback, feedback);
 response = await coach(request({ action: 'feedback', payload: { draft: 'Test draft.' }, session }), context); output = await response.json();
 assert.equal(output._cleanup, 1); assert.equal(output.beats.length, 1); assert.equal(output.storyReadiness.status, 'Revise first');
-assert.equal(__prompts.at(-1).config.thinkingConfig.thinkingLevel, 'MEDIUM', 'Story coaching retains careful reasoning for brief alignment and ethics.');
+assert.equal(__prompts.at(-1).config.thinkingConfig.thinkingLevel, 'LOW', 'Story coaching retains careful reasoning for brief alignment and ethics.');
 response = await coach(request({ action: 'hooks', payload: { feedback }, session }), context); assert.equal(response.status, 400);
 __responses.push({ broken: true }, { broken: true }); response = await coach(request({ action: 'content', payload: {}, session }), context); assert.equal(response.status, 502);
 const jsonRetry = '{"broken":'; __responses.push(jsonRetry, generated); response = await coach(request({ action: 'brief', payload: {}, session }), context); assert.equal(response.status, 200);
@@ -88,7 +88,7 @@ assert.equal(response.status, 200); assert.deepEqual(output.copyReview.issues, [
 assert(__prompts.some(prompt => prompt.contents?.includes('The image concept is generic: show')));
 const editorialCall = __prompts.find(prompt => prompt.config?.systemInstruction?.startsWith("You are StoryLab's editorial reviewer"));
 assert.equal(editorialCall.config.responseJsonSchema.properties.issues.items.type, 'string');
-assert.equal(editorialCall.config.thinkingConfig.thinkingLevel, 'MEDIUM');
+assert.equal(editorialCall.config.thinkingConfig.thinkingLevel, 'LOW');
 assert(editorialCall.config.abortSignal instanceof AbortSignal);
 for (const framework of ['threeAct', 'storybrand', 'freytag']) {
   globalThis.__reviews = [{ issues: [], omitOverlay: false }];
@@ -196,19 +196,5 @@ try {
   assert.equal(output.code, 'REQUEST_TIMEOUT', 'SDK abort errors after the deadline are recorded as timeouts, not service failures.');
 } finally { Date.now = originalNow; }
 console.log('PASS: content repair, image action with receipt, image privacy, and complete draft validation.');
-const clockBeforeStream = Date.now;
-let streamNow = clockBeforeStream();
-Date.now = () => streamNow;
-__responses.push(() => { streamNow += 28000; return { text: JSON.stringify(generated) }; });
-const streamed = streamCoach(new Request('https://test.storylab/api', { method: 'POST', headers: { 'X-StoryLab-Stream': '1' }, body: JSON.stringify({ action: 'brief', payload: {}, session }) }), context);
-const reader = streamed.body.getReader();
-assert.equal(new TextDecoder().decode((await reader.read()).value), ' ', 'Stream starts before the model completes.');
-let streamedText = '';
-for (;;) { const { done, value } = await reader.read(); if (done) break; streamedText += new TextDecoder().decode(value); }
-Date.now = clockBeforeStream;
-assert.equal(JSON.parse(streamedText)._status, 200, 'A response after the old 27-second cutoff still completes.');
-assert.equal(JSON.parse(streamedText).client, generated.client);
-const invalid = streamCoach(new Request('https://test.storylab/api', { method: 'POST', headers: { 'X-StoryLab-Stream': '1' }, body: '{}' }), context);
-assert.equal((await invalid.json())._status, 400, 'Stream retains the logical error status.');
 await fs.rm('.test-functions', { recursive: true });
 console.log('PASS: complete brief validation/retry, invalid JSON retry, duplicate regeneration/cleanup, hook gating, verification sessions, foreign receipts, privacy, edit coalescing.');

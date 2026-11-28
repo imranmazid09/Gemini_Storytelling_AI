@@ -149,7 +149,7 @@ function App() {
       if (signal.aborted) throw signal.reason || requestFailure('Request canceled.', 'AbortError');
       setVerificationWarning('Server verification is unavailable. You can keep working and download a local record. AI calls without receipts cannot be verified later.');
     }
-    const result = await fetchJSON('/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-StoryLab-Stream': '1' }, body: JSON.stringify({ action, payload, session }) }, { signal, timeout: 55000 });
+    const result = await fetchJSON('/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, payload, session }) }, { signal, timeout: action === 'image' ? 55000 : action === 'content' ? 65000 : 40000 });
     if (activeRequest.current?.controller.signal === signal) activeRequest.current.deadline.check();
     if (signal.aborted) throw signal.reason || requestFailure('Request canceled.', 'AbortError');
     const { _receipt, _cleanup, _receiptWarning, ...output } = result;

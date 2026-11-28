@@ -1,7 +1,7 @@
 export function requestFailure(message, name = 'Error') {
   const error = new Error(message); error.name = name; return error;
 }
-export const requestLimit = name => ['brief', 'feedback', 'content', 'image', 'production'].includes(name) ? 60000 : 45000;
+export const requestLimit = name => name === 'image' ? 60000 : name === 'content' ? 70000 : 45000;
 
 export function startDeadline(controller, timeout) {
   const startedAt = Date.now();
@@ -66,13 +66,12 @@ export async function fetchJSON(url, options = {}, { signal, timeout = 45000 } =
       catch { throw requestFailure('The service returned an unreadable response. Your work is safe; try again.'); }
       deadline.check();
       if (controller.signal.aborted) throw controller.signal.reason || requestFailure('Request canceled.', 'AbortError');
-      if (!response.ok || result._status >= 400) {
+      if (!response.ok) {
         const error = requestFailure(result.error || 'The request failed. Your work is safe; try again.');
         error.code = result.code;
-        error.status = result._status || response.status;
+        error.status = response.status;
         throw error;
       }
-      delete result._status;
       return result;
     })()]);
   } finally {

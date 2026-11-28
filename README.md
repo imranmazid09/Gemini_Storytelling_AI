@@ -110,7 +110,7 @@ smoke test after deploying with the existing server-side environment variables.
 ### Request recovery and browser compatibility
 
 AI requests show a spinner/action label and a sticky status with Cancel request. The entire workspace is
-not disabled. Browser deadlines are 60 seconds for all coaching actions, including images and
+not disabled. Browser deadlines are 45 seconds for coaching, 60 seconds for images and 70 seconds for
 content with editorial review, using regular timers and AbortController rather than
 AbortSignal.timeout. Failed requests show a plain-language error and Try again. Draft edits cancel
 older requests. Reset and unlock use accessible in-page confirmation dialogs; confirming either
@@ -140,19 +140,19 @@ not raw provider diagnostics or rejected images. Successful internal review retr
 in AI response metadata and a learning-record event. Older records cannot retroactively identify failure causes.
 
 Requests now log start time and waiting limit; failures and cancellations include elapsed time. Image generation
-and review share a 50-second backend budget, within Netlify’s 60-second streaming execution window,
+and review share a 27-second backend budget, below this site's observed 30-second execution cutoff,
 with a 55-second fetch limit and 60-second overall workspace limit as additional client safeguards.
-The progress panel displays elapsed time and the actual limit (60 seconds for coaching). Client deadlines also
+The progress panel displays elapsed time and the actual limit (70 seconds for content). Client deadlines also
 check wall time on tab resume and before accepting responses, so delayed timers cannot accept expired results.
 Browsers cannot execute a timeout while a tab is suspended; the panel states that it is checked on return.
 The reliability suite covers stalled image requests, resumed tabs, late images, cancellation and retry.
 
 Transient provider HTTP 408/500/502/503/504 errors get at most two automatic retries with short exponential
-backoff and jitter, within one shared 50-second server deadline for each AI request.
+backoff and jitter, within one shared 27-second server deadline for each AI request.
 SDK retryOptions are left unset: the installed SDK then preserves HTTP status codes without its own retry wrapper.
 The actual-SDK regression test covers overload recovery and permanent-error handling. Authentication, permission, billing, validation,
 safety and usage-limit errors are not automatically retried. Run `npm run test:ai-retry` for the focused tests.
-Gemini 3 drafting requests use LOW thinking for interactive latency; story coaching uses MEDIUM and the
+Gemini 3 drafting requests use MINIMAL thinking for interactive latency; story coaching uses LOW and the
 separate editorial review retains its existing more careful setting. Story, alignment and responsibility instructions are unchanged.
 Version 2.3 passes the student's selected framework into generation and editorial review. An internal
 creative guide selects the focal experience, pressure, pivotal moment and demonstrated change;
@@ -173,7 +173,7 @@ creative judgment, supported by a short optional self-check in the editor. Conte
 a longer browser deadline to accommodate this review; cancellation remains available.
 Repetitive optional image overlays are omitted with an explanatory note, rather than passing
 duplicate text along to the student. Students can add and edit a complementary overlay themselves.
-The server bounds content generation, review and repair to a shared 50-second model-call budget,
+The server bounds content generation, review and repair to a shared 27-second model-call budget,
 retaining a complete flagged draft if repair fails or times out.
 Source-quote mapping errors are retained as diagnostic metadata, not a submission gate:
 editorial review compares the actual caption and image direction with the approved story.
@@ -206,5 +206,3 @@ image reload recovery, custom duration/length, PNG exports, ZIP contents and nar
 `node tests/storytelling-live.mjs` checks live captions and image concepts against six explicitly
 fictional test stories. It does not render all six images or substitute AI review for human judgment.
 Set `STORYLAB_EXTENDED=1` to include a deliberately weak source and a timed video storyboard.
-
-Coaching clients request a streamed JSON response with `X-StoryLab-Stream: 1`. JSON whitespace heartbeats keep the response active while generation and review run. Errors retain their code and logical HTTP status in the final JSON envelope; the client checks that status before accepting output. Older clients retain a 27-second buffered deadline. Browser coaching waits 55 seconds (60 seconds including session setup).

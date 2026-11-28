@@ -36,11 +36,7 @@ try {
   assert(!JSON.stringify(unknown).includes('raw provider'));
   globalThis.fetch = async () => ({ ok: true, json: async () => { throw new Error('HTML instead of JSON'); } });
   await assert.rejects(fetchJSON('https://test.invalid'), /unreadable response/);
-  assert.equal(requestLimit('image'), 60000); assert.equal(requestLimit('content'), 60000);
-  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ error: 'Provider busy', code: 'AI_PROVIDER_UNAVAILABLE', _status: 503 }) });
-  await assert.rejects(fetchJSON('https://test.invalid'), error => error.status === 503 && error.code === 'AI_PROVIDER_UNAVAILABLE');
-  globalThis.fetch = async () => ({ ok: true, json: async () => ({ brief: 'Complete', _status: 200 }) });
-  assert.deepEqual(await fetchJSON('https://test.invalid'), { brief: 'Complete' });
+  assert.equal(requestLimit('image'), 60000); assert.equal(requestLimit('content'), 70000);
   const originalNow = Date.now;
   const originalDocument = globalThis.document;
   let now = originalNow();

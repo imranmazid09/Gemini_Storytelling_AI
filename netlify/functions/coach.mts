@@ -186,7 +186,7 @@ Return JSON shaped as:
   }
 }
 
-export async function coach(req: Request, context: Context) {
+export default async function coach(req: Request, context: Context) {
   if (req.method !== "POST") {
     return response({ error: "Only POST requests are supported." }, 405);
   }
@@ -221,8 +221,8 @@ export async function coach(req: Request, context: Context) {
   try {
     // Leaving SDK retryOptions unset preserves ApiError.status for our bounded retries.
     const ai = new GoogleGenAI({ apiKey });
-    // Streamed calls have a 60-second execution window; reserve time for the receipt and response.
-    const requestDeadline = Date.now() + (req.headers.get("X-StoryLab-Stream") === "1" ? 50000 : 27000);
+    // This site's live requests can be terminated at 30 seconds. Leave time to return a safe response.
+    const requestDeadline = Date.now() + 27000;
     const generateContent = (options: Parameters<typeof ai.models.generateContent>[0]) => retryTransient(
       (signal: AbortSignal) => ai.models.generateContent({ ...options, config: { ...options.config, abortSignal: signal } }),
       { deadline: requestDeadline, signal: options.config?.abortSignal },
@@ -272,7 +272,7 @@ export async function coach(req: Request, context: Context) {
         result = await generateContent({
           model,
           contents: prompt + (attempt ? `\nRepair these failed checks without inventing facts: ${repairIssues.join(" ") || "Return complete, clean JSON with no duplicate blocks."}. Correct only failed checks and preserve the rest. Previous draft: ${previousDraft}` : ""),
-          config: { systemInstruction, temperature: attempt ? copyEngine.temperatures.repair : body.action === "content" ? copyEngine.temperatures.content : body.action === "feedback" ? 0.2 : 0.6, responseMimeType: "application/json", ...(contentSignal ? { abortSignal: contentSignal } : {}), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: body.action === 'feedback' ? ThinkingLevel.MEDIUM : ThinkingLevel.LOW } } : {}) },
+          config: { systemInstruction, temperature: attempt ? copyEngine.temperatures.repair : body.action === "content" ? copyEngine.temperatures.content : body.action === "feedback" ? 0.2 : 0.6, responseMimeType: "application/json", ...(contentSignal ? { abortSignal: contentSignal } : {}), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: body.action === 'feedback' ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL } } : {}) },
         });
       } catch (error) {
         if (!bestCopy) throw error;
@@ -310,7 +310,7 @@ export async function coach(req: Request, context: Context) {
           const review = await generateContent({
             model,
             contents: JSON.stringify({ brief: payload.briefFields || payload.brief, story: payload.story, storyFramework: payload.storyFramework, frameworkGuidance: copyEngine.frameworks[String(payload.storyFramework) as keyof typeof copyEngine.frameworks], format: payload.deliverable, creativeEnergy: payload.creativeEnergy, ...(payload.requireChoices ? { comparisonReview: 'Review ALL three captionVariants and ' + (payload.deliverable === 'Instagram Image Post' ? 'both imageConcepts. Concepts must be meaningfully different story-grounded compositions.' : 'the actual timed storyboard scenes. Video does not require alternative image concepts.') + ' Flag generic or interchangeable variants, invented events, unsupported claims or privacy violations in any option. All options must preserve the same approved story and serve the audience. Do not demand different events when the source supplies only one moment. Optional overlays may be omitted when pairing options; do not fail on simple caption repetition that can be omitted.' } : {}), candidate: deduped.result }),
-            config: { systemInstruction: copyEngine.editorialReview, temperature: 0.1, responseMimeType: 'application/json', abortSignal: AbortSignal.timeout(remaining()), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: model.startsWith('gemini-3.5-flash') ? ThinkingLevel.MEDIUM : ThinkingLevel.LOW } } : {}), responseJsonSchema: { type: 'object', properties: { issues: { type: 'array', items: { type: 'string' }, maxItems: 4 }, omitOverlay: { type: 'boolean' } }, required: ['issues', 'omitOverlay'], additionalProperties: false } },
+            config: { systemInstruction: copyEngine.editorialReview, temperature: 0.1, responseMimeType: 'application/json', abortSignal: AbortSignal.timeout(remaining()), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: model.startsWith('gemini-3.5-flash') ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL } } : {}), responseJsonSchema: { type: 'object', properties: { issues: { type: 'array', items: { type: 'string' }, maxItems: 4 }, omitOverlay: { type: 'boolean' } }, required: ['issues', 'omitOverlay'], additionalProperties: false } },
           });
           const checked = JSON.parse(cleanJson(review.text || '{}'));
           if (!Array.isArray(checked.issues) || checked.issues.some((issue: unknown) => typeof issue !== 'string' || !issue.trim())) throw new Error('Invalid editorial review');
@@ -355,35 +355,6 @@ export async function coach(req: Request, context: Context) {
       : { error: 'The image service is temporarily unavailable. Your work is safe; try again.', code: 'IMAGE_GENERATION_UNAVAILABLE' }, 502);
     return response({ error: "AI coaching is temporarily unavailable. Please try again." }, 502);
   }
-}
-
-// Send JSON whitespace immediately and periodically so the response is genuinely streamed.
-// Older clients retain ordinary HTTP error statuses and the original bounded deadline.
-export default function handler(req: Request, context: Context) {
-  if (req.headers.get("X-StoryLab-Stream") !== "1") return coach(req, context);
-  const encoder = new TextEncoder();
-  let heartbeat: ReturnType<typeof setInterval>;
-  let canceled = false;
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(encoder.encode(" "));
-      heartbeat = setInterval(() => { if (!canceled) controller.enqueue(encoder.encode(" ")); }, 2000);
-      void (async () => {
-        try {
-          const result = await coach(req, context);
-          const body = await result.json();
-          if (!canceled) controller.enqueue(encoder.encode(JSON.stringify({ ...body, _status: result.status })));
-        } catch {
-          if (!canceled) controller.enqueue(encoder.encode(JSON.stringify({ error: "AI coaching is temporarily unavailable. Your work is safe; try again.", _status: 502 })));
-        } finally {
-          clearInterval(heartbeat);
-          if (!canceled) controller.close();
-        }
-      })();
-    },
-    cancel() { canceled = true; clearInterval(heartbeat); },
-  });
-  return new Response(stream, { headers: { ...jsonHeaders, "Cache-Control": "no-store" } });
 }
 
 export const config: Config = {
