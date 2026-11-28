@@ -186,7 +186,7 @@ Return JSON shaped as:
   }
 }
 
-export default async function coach(req: Request, context: Context) {
+export async function coach(req: Request, context: Context) {
   if (req.method !== "POST") {
     return response({ error: "Only POST requests are supported." }, 405);
   }
@@ -221,8 +221,8 @@ export default async function coach(req: Request, context: Context) {
   try {
     // Leaving SDK retryOptions unset preserves ApiError.status for our bounded retries.
     const ai = new GoogleGenAI({ apiKey });
-    // This site's live requests can be terminated at 30 seconds. Leave time to return a safe response.
-    const requestDeadline = Date.now() + 27000;
+    // Streamed calls have a 60-second execution window; reserve time for the receipt and response.
+    const requestDeadline = Date.now() + (req.headers.get("X-StoryLab-Stream") === "1" ? 50000 : 27000);
     const generateContent = (options: Parameters<typeof ai.models.generateContent>[0]) => retryTransient(
       (signal: AbortSignal) => ai.models.generateContent({ ...options, config: { ...options.config, abortSignal: signal } }),
       { deadline: requestDeadline, signal: options.config?.abortSignal },
@@ -355,6 +355,35 @@ export default async function coach(req: Request, context: Context) {
       : { error: 'The image service is temporarily unavailable. Your work is safe; try again.', code: 'IMAGE_GENERATION_UNAVAILABLE' }, 502);
     return response({ error: "AI coaching is temporarily unavailable. Please try again." }, 502);
   }
+}
+
+// Send JSON whitespace immediately and periodically so the response is genuinely streamed.
+// Older clients retain ordinary HTTP error statuses and the original bounded deadline.
+export default function handler(req: Request, context: Context) {
+  if (req.headers.get("X-StoryLab-Stream") !== "1") return coach(req, context);
+  const encoder = new TextEncoder();
+  let heartbeat: ReturnType<typeof setInterval>;
+  let canceled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(" "));
+      heartbeat = setInterval(() => { if (!canceled) controller.enqueue(encoder.encode(" ")); }, 2000);
+      void (async () => {
+        try {
+          const result = await coach(req, context);
+          const body = await result.json();
+          if (!canceled) controller.enqueue(encoder.encode(JSON.stringify({ ...body, _status: result.status })));
+        } catch {
+          if (!canceled) controller.enqueue(encoder.encode(JSON.stringify({ error: "AI coaching is temporarily unavailable. Your work is safe; try again.", _status: 502 })));
+        } finally {
+          clearInterval(heartbeat);
+          if (!canceled) controller.close();
+        }
+      })();
+    },
+    cancel() { canceled = true; clearInterval(heartbeat); },
+  });
+  return new Response(stream, { headers: { ...jsonHeaders, "Cache-Control": "no-store" } });
 }
 
 export const config: Config = {

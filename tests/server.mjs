@@ -10,7 +10,7 @@ import { aiFailure } from '../netlify/lib/ai-errors.mjs';
 globalThis.__blobs = new Map(); globalThis.__responses = []; globalThis.__prompts = [];
 globalThis.Netlify = { env: { get: key => key === 'GEMINI_API_KEY' ? 'test-key-never-used' : undefined } };
 await build({ entryPoints: ['netlify/functions/coach.mts', 'netlify/functions/record.mts'], outdir: '.test-functions', bundle: true, platform: 'node', format: 'esm', alias: { '@google/genai': './tests/ai-mock.mjs', '@netlify/blobs': './tests/blobs-mock.mjs' } });
-const { default: coach } = await import('../.test-functions/coach.js');
+const { coach, default: streamCoach } = await import('../.test-functions/coach.js');
 const { default: record } = await import('../.test-functions/record.js');
 const context = { deploy: { context: 'test' } };
 const request = data => new Request('https://test.storylab/api', { method: 'POST', body: JSON.stringify(data) });
@@ -196,5 +196,15 @@ try {
   assert.equal(output.code, 'REQUEST_TIMEOUT', 'SDK abort errors after the deadline are recorded as timeouts, not service failures.');
 } finally { Date.now = originalNow; }
 console.log('PASS: content repair, image action with receipt, image privacy, and complete draft validation.');
+__responses.push(generated);
+const streamed = streamCoach(new Request('https://test.storylab/api', { method: 'POST', headers: { 'X-StoryLab-Stream': '1' }, body: JSON.stringify({ action: 'brief', payload: {}, session }) }), context);
+const reader = streamed.body.getReader();
+assert.equal(new TextDecoder().decode((await reader.read()).value), ' ', 'Stream starts before the model completes.');
+let streamedText = '';
+for (;;) { const { done, value } = await reader.read(); if (done) break; streamedText += new TextDecoder().decode(value); }
+assert.equal(JSON.parse(streamedText)._status, 200);
+assert.equal(JSON.parse(streamedText).client, generated.client);
+const invalid = streamCoach(new Request('https://test.storylab/api', { method: 'POST', headers: { 'X-StoryLab-Stream': '1' }, body: '{}' }), context);
+assert.equal((await invalid.json())._status, 400, 'Stream retains the logical error status.');
 await fs.rm('.test-functions', { recursive: true });
 console.log('PASS: complete brief validation/retry, invalid JSON retry, duplicate regeneration/cleanup, hook gating, verification sessions, foreign receipts, privacy, edit coalescing.');
