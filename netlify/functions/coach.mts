@@ -213,7 +213,7 @@ export default async function coach(req: Request, context: Context) {
     return response({ error: "The draft is too large for this coaching request." }, 413);
   }
 
-  const model = Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash";
+  const model = Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   const { systemInstruction, prompt } = body.action === 'image' ? { systemInstruction: '', prompt: '' } : promptFor(body.action, payload)!;
 
   let imageStage = 'generation';

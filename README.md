@@ -46,7 +46,7 @@ To test coaching locally, configure Netlify development environment variables fo
 
 ```txt
 GEMINI_API_KEY=your_server_side_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_IMAGE_MODEL=gemini-3.1-flash-image
 ```
 
