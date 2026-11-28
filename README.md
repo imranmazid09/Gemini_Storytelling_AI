@@ -206,3 +206,7 @@ image reload recovery, custom duration/length, PNG exports, ZIP contents and nar
 `node tests/storytelling-live.mjs` checks live captions and image concepts against six explicitly
 fictional test stories. It does not render all six images or substitute AI review for human judgment.
 Set `STORYLAB_EXTENDED=1` to include a deliberately weak source and a timed video storyboard.
+
+### Optional Instagram review
+
+Instagram Content Studio review notes are advisory. Students may keep their selected caption and image unchanged and approve a complete post without editing or completing human verification. After selection, aggregate all-pairing warnings are replaced with checks of the active draft; general editorial guidance remains available in a collapsed Optional review notes panel. Required content fields, explicit selections and post/scene images still define a complete deliverable.

@@ -1,8 +1,23 @@
+import { missingContent } from './brief.mjs';
 import { copyIssues } from './copy.mjs';
 import { presentationIssues, repeatsCaption } from './creative.mjs';
 
 export function choicesComplete(content, video = false) {
   return (!content?.choicesRequired && !content?.captionVariants) || (content?.captionVariants?.length === 3 && Number.isInteger(content.selectedCaption) && content.selectedCaption >= 0 && content.selectedCaption < 3 && (video || (content.imageConcepts?.length === 2 && Number.isInteger(content.selectedConcept) && content.selectedConcept >= 0 && content.selectedConcept < 2)));
+}
+
+// Review suggestions inform the student's decision; only missing deliverables block it.
+export function contentReadyForApproval(content, deliverable, assetsReady) {
+  return Boolean(content) && assetsReady && !missingContent(content, deliverable).length && choicesComplete(content, deliverable === 'video');
+}
+
+export function selectedReviewIssues(content, payload) {
+  const issues = content?.copyReview?.issues || [];
+  if (!content || !choicesComplete(content, payload.deliverable === 'Instagram Video Storyboard')) return issues;
+  // These aggregate checks cover every pairing, so even a selected concept's label
+  // may actually describe a problem caused by an unselected caption. Recheck the active draft.
+  const general = issues.filter(issue => !/^(Caption option \d+|Image concept \d+):/i.test(issue));
+  return [...new Set([...general, ...copyIssues(content, payload), ...presentationIssues(content, payload)])];
 }
 
 export function applyChoice(content, kind, index) {
@@ -29,7 +44,7 @@ export function applyChoice(content, kind, index) {
 export function reviewChoice(next, previous, payload) {
   const previousLiteral = [...copyIssues(previous, payload), ...presentationIssues(previous, payload)];
   const retained = (previous.copyReview?.issues || []).filter(issue => !previousLiteral.includes(issue));
-  return { ...next, copyReview: { ...previous.copyReview, issues: [...new Set([...retained, ...copyIssues(next, payload), ...presentationIssues(next, payload)])] } };
+  return { ...next, copyReview: { ...previous.copyReview, issues: selectedReviewIssues({ ...next, copyReview: { ...previous.copyReview, issues: retained } }, payload) } };
 }
 
 export function choiceIssues(content, payload) {

@@ -1,13 +1,13 @@
 import { cloneElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import briefSet from './prebuilt-creative-briefs.json';
-import { BRIEF_FIELDS, getField, briefText, missingBrief, missingContent } from '../shared/brief.mjs';
+import { BRIEF_FIELDS, getField, briefText, missingBrief } from '../shared/brief.mjs';
 import { useProject, addEvent, edit, learningSummary } from './project';
 import { downloadFile, makeReport, outputText, reportHtml, recordDigest } from './report';
 import Verification from './Verification';
 import { fetchJSON, requestFailure, failureDetails, startDeadline, requestLimit } from './request';
 import { COPY_ENGINE_VERSION, copyIssues } from '../shared/copy.mjs';
 import { presentationIssues } from '../shared/creative.mjs';
-import { applyChoice, choicesComplete, reviewChoice } from '../shared/choices.mjs';
+import { applyChoice, reviewChoice, selectedReviewIssues, contentReadyForApproval } from '../shared/choices.mjs';
 import { InstagramStudio, InstagramReview, FORMATS, lengthFor, assetsComplete } from './InstagramStudio';
 import { readMedia, saveMedia, prepareUpload } from './media';
 import { submissionZip } from './submission';
@@ -238,7 +238,7 @@ function App() {
     return { ...changed, content: reviewed, contentLocked: false, production: null };
   }); };
   const lockContent = () => {
-    if (missingContent(content, deliverable).length || content?.copyReview?.issues?.length || !assetsComplete(project, media) || !choicesComplete(content, deliverable === 'video')) return;
+    if (!contentReadyForApproval(content, deliverable, assetsComplete(project, media))) return;
     cancelPending();
     let baseline = [...project.aiOutputs].reverse().find(item => item.action === 'content')?.output;
     if (baseline && Number.isInteger(content.selectedConcept)) baseline = applyChoice(baseline, 'concept', content.selectedConcept);
@@ -399,7 +399,7 @@ function App() {
               loading={loading}
             />
           )}
-          {stage === 3 && <InstagramStudio project={project} media={media} loading={loading} onSettings={updateSettings} onContent={updateContent} onChoose={chooseContent} onRationale={explainChoice} onGenerate={createContent} onGenerateImage={generateImage} onUpload={uploadImage} onApprove={lockContent} onEditAsset={editAsset} />}
+          {stage === 3 && <InstagramStudio project={project} reviewIssues={selectedReviewIssues(content, contentReviewPayload(project))} media={media} loading={loading} onSettings={updateSettings} onContent={updateContent} onChoose={chooseContent} onRationale={explainChoice} onGenerate={createContent} onGenerateImage={generateImage} onUpload={uploadImage} onApprove={lockContent} onEditAsset={editAsset} />}
           {stage === 4 && <InstagramReview project={project} media={media} loading={loading} summary={learningSummary(project)} onReflection={value => { cancelPending(); update(previous => ({ ...edit(previous, 'Student reflection', previous.reflection, value), reflection: value })); }} onGenerate={createPackage} onDownload={() => downloadReport(true)} onLocalDownload={() => downloadReport(false)} onOutput={downloadOutput} onSubmission={() => downloadSubmission(true)} onLocalSubmission={() => downloadSubmission(false)} />}
 
           </div>

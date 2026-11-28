@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { applyChoice, choicesComplete, choiceIssues, reviewChoice } from '../shared/choices.mjs';
+import { applyChoice, choicesComplete, choiceIssues, reviewChoice, selectedReviewIssues, contentReadyForApproval } from '../shared/choices.mjs';
 import { copyIssues } from '../shared/copy.mjs';
 import { makeReport, reportHtml } from '../src/report.js';
 import { freshProject, addEvent } from '../src/project.js';
@@ -39,3 +39,20 @@ assert(html.includes(project.content.choiceRationale));
 assert(html.includes('3: The reaction'));
 assert(html.includes('not proof of authorship'));
 console.log('PASS: distinct choices, all-option checks, explicit selections, video/legacy compatibility, overlay pairing and instructor export.');
+
+const aggregateNotes = { ...selected, copyReview: { issues: [
+  'Caption option 2: Remove crowding, queues or waiting not supplied in the brief or approved story.',
+  'Image concept 1: Remove crowding, queues or waiting not supplied in the brief or approved story.',
+  'Image concept 2: Remove crowding, queues or waiting not supplied in the brief or approved story.',
+  'Check that the turning point is earned.',
+] } };
+const currentNotes = selectedReviewIssues(aggregateNotes, payload);
+assert(!currentNotes.some(issue => /^(Caption option|Image concept)/.test(issue)), 'Aggregate pairing warnings must not follow the selected draft.');
+assert(currentNotes.includes('Check that the turning point is earned.'), 'General editorial advice remains available.');
+const completeDraft = { ...aggregateNotes, visualDirection: selected.frames[0].visual, ethicalCheck: 'Use supplied facts.' };
+assert.equal(contentReadyForApproval(completeDraft, 'static', true), true, 'Review notes never require edits or verification before approval.');
+assert.equal(contentReadyForApproval(completeDraft, 'static', false), false, 'A post still needs its image.');
+assert.equal(contentReadyForApproval({ ...completeDraft, selectedCaption: null }, 'static', true), false, 'Students still select their caption.');
+assert.equal(contentReadyForApproval({ ...completeDraft, primaryText: '' }, 'static', true), false, 'Required deliverable fields remain required.');
+const changedSelection = reviewChoice(applyChoice(aggregateNotes, 'caption', 0), aggregateNotes, payload);
+assert(!changedSelection.copyReview.issues.some(issue => issue.startsWith('Caption option 2:')));
