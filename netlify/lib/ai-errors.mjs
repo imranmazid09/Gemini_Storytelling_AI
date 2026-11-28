@@ -19,6 +19,12 @@ export function aiFailure(error) {
   } else if (status === 404) {
     code = 'AI_MODEL_UNAVAILABLE'; reason = 'model_unavailable';
     explanation = 'The AI model configured for StoryLab is unavailable. Contact your instructor; your work is safe.';
+  } else if (status === 429 && /(?:limit[:=]\s*0\b|"quotaValue"\s*:\s*"?0"?)/i.test(message)) {
+    code = 'AI_QUOTA_UNAVAILABLE'; reason = 'quota_unavailable'; httpStatus = 429;
+    explanation = 'Google reports no available quota for this AI request. The API project owner must check model access, quota and billing in Google AI Studio. Your work is safe; you can upload an image to continue.';
+  } else if (status === 429 && /per.?day|requestsperday|daily/i.test(message)) {
+    code = 'AI_DAILY_LIMIT'; reason = 'daily_quota_exhausted'; httpStatus = 429;
+    explanation = 'Google reports that the daily AI quota is exhausted. Wait for the quota to reset or ask the API project owner to check its limits. Your work is safe; you can upload an image to continue.';
   } else if (status === 429) {
     code = 'AI_USAGE_LIMIT'; reason = 'usage_or_rate_limit'; httpStatus = 429;
     explanation = 'StoryLab has reached an AI usage or rate limit. Wait before retrying; contact your instructor if it continues. Your work is safe.';

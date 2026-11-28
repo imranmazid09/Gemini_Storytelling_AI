@@ -47,3 +47,15 @@ try {
   assert.equal(fetches, 1);
 } finally { globalThis.fetch = originalFetch; }
 console.log('PASS: transient recovery, exponential backoff with jitter, maximum attempts, shared deadline, hanging provider, cancellation, and no retries for credentials/billing/permissions/quotas.');
+
+const { aiFailure } = await import('../netlify/lib/ai-errors.mjs');
+for (const [message, expected] of [
+  ['Quota exceeded for metric: private-project, limit: 0, model: private-model. Please retry in 30s.', 'AI_QUOTA_UNAVAILABLE'],
+  ['{"error":{"details":[{"violations":[{"quotaValue":"0","quotaId":"private-id"}]}]}}', 'AI_QUOTA_UNAVAILABLE'],
+  ['Quota exceeded: GenerateRequestsPerDay; private-project', 'AI_DAILY_LIMIT'],
+  ['Too many requests per minute; private-project', 'AI_USAGE_LIMIT'],
+]) {
+  const failure = aiFailure(Object.assign(new Error(message), { status: 429 }));
+  assert.equal(failure.code, expected);
+  assert(!JSON.stringify(failure).includes('private-'));
+}
