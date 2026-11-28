@@ -29,6 +29,8 @@ export function failureDetails(error) {
     AI_BILLING_REQUIRED: ['ai-billing', 'StoryLab\'s AI account needs billing attention. Contact your instructor; your work is safe.'],
     AI_ACCESS_DENIED: ['ai-access', 'The AI provider denied access for StoryLab. Contact your instructor; your work is safe.'],
     AI_MODEL_UNAVAILABLE: ['ai-model', 'The AI model configured for StoryLab is unavailable. Contact your instructor; your work is safe.'],
+    AI_QUOTA_UNAVAILABLE: ['ai-quota-unavailable', 'Google reports no available quota for this request. The API project owner needs to check model access, quota and billing in Google AI Studio. Your work is safe; upload an image to continue.'],
+    AI_DAILY_LIMIT: ['ai-daily-limit', 'Google reports that the daily AI quota is exhausted. Wait for the quota to reset or ask the API project owner to check its limits. Your work is safe; upload an image to continue.'],
     AI_USAGE_LIMIT: ['ai-usage-limit', 'StoryLab has reached an AI usage or rate limit. Wait before retrying; contact your instructor if it continues. Your work is safe.'],
     AI_REQUEST_REJECTED: ['ai-configuration', 'The AI provider rejected StoryLab\'s request settings. Contact your instructor; your work is safe.'],
     AI_PROVIDER_UNAVAILABLE: ['ai-service', 'The AI provider is temporarily unavailable. Your work is safe; try again shortly.'],
