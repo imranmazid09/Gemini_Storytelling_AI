@@ -110,7 +110,7 @@ smoke test after deploying with the existing server-side environment variables.
 ### Request recovery and browser compatibility
 
 AI requests show a spinner/action label and a sticky status with Cancel request. The entire workspace is
-not disabled. Browser deadlines are 45 seconds for coaching, 60 seconds for images and 70 seconds for
+not disabled. Browser deadlines are 60 seconds for all coaching actions, including images and
 content with editorial review, using regular timers and AbortController rather than
 AbortSignal.timeout. Failed requests show a plain-language error and Try again. Draft edits cancel
 older requests. Reset and unlock use accessible in-page confirmation dialogs; confirming either

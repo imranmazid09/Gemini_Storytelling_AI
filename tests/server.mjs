@@ -196,13 +196,17 @@ try {
   assert.equal(output.code, 'REQUEST_TIMEOUT', 'SDK abort errors after the deadline are recorded as timeouts, not service failures.');
 } finally { Date.now = originalNow; }
 console.log('PASS: content repair, image action with receipt, image privacy, and complete draft validation.');
-__responses.push(generated);
+const clockBeforeStream = Date.now;
+let streamNow = clockBeforeStream();
+Date.now = () => streamNow;
+__responses.push(() => { streamNow += 28000; return { text: JSON.stringify(generated) }; });
 const streamed = streamCoach(new Request('https://test.storylab/api', { method: 'POST', headers: { 'X-StoryLab-Stream': '1' }, body: JSON.stringify({ action: 'brief', payload: {}, session }) }), context);
 const reader = streamed.body.getReader();
 assert.equal(new TextDecoder().decode((await reader.read()).value), ' ', 'Stream starts before the model completes.');
 let streamedText = '';
 for (;;) { const { done, value } = await reader.read(); if (done) break; streamedText += new TextDecoder().decode(value); }
-assert.equal(JSON.parse(streamedText)._status, 200);
+Date.now = clockBeforeStream;
+assert.equal(JSON.parse(streamedText)._status, 200, 'A response after the old 27-second cutoff still completes.');
 assert.equal(JSON.parse(streamedText).client, generated.client);
 const invalid = streamCoach(new Request('https://test.storylab/api', { method: 'POST', headers: { 'X-StoryLab-Stream': '1' }, body: '{}' }), context);
 assert.equal((await invalid.json())._status, 400, 'Stream retains the logical error status.');
