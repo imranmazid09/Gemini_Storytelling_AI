@@ -1,8 +1,7 @@
 import { cloneElement, useId, useState } from 'react';
 import { ArrowRight, Bookmark, Download, Heart, Image as ImageIcon, MessageCircle, MoreHorizontal, Send, Sparkles, Film } from 'lucide-react';
-import { missingContent } from '../shared/brief.mjs';
 import { COPY_ENGINE_VERSION } from '../shared/copy.mjs';
-import { choicesComplete } from '../shared/choices.mjs';
+import { choicesComplete, contentReadyForApproval } from '../shared/choices.mjs';
 import { downloadFile } from './report';
 import { renderPost, renderAsset, storyboardHtml } from './submission';
 
@@ -53,15 +52,14 @@ function Frames({ project, media }) {
     <div><span className="eyebrow">Scene {index + 1} · {frame.time}</span><h4>{frame.title}</h4><dl><dt>Action</dt><dd>{frame.visual}</dd><dt>Script / voiceover</dt><dd>{frame.copy}</dd><dt>On-screen text</dt><dd>{frame.onScreen || 'None'}</dd><dt>Sound</dt><dd>{frame.audio || 'No additional sound'}</dd></dl></div>
   </article>)}</div>;
 }
-export function InstagramStudio({ project, media, loading, onSettings, onContent, onChoose, onRationale, onGenerate, onGenerateImage, onUpload, onApprove, onEditAsset }) {
+export function InstagramStudio({ project, reviewIssues, media, loading, onSettings, onContent, onChoose, onRationale, onGenerate, onGenerateImage, onUpload, onApprove, onEditAsset }) {
   const { content: draft, deliverable } = project;
   // A failed AI repair may retain incomplete comparisons; keep the editor usable.
   const content = draft && { ...draft, captionVariants: Array.isArray(draft.captionVariants) && draft.captionVariants.every(option => typeof option?.label === 'string' && typeof option?.primaryText === 'string') ? draft.captionVariants : undefined, imageConcepts: Array.isArray(draft.imageConcepts) && draft.imageConcepts.every(option => typeof option?.label === 'string' && typeof option?.visual === 'string' && typeof option?.altText === 'string' && typeof option?.onScreen === 'string') ? draft.imageConcepts : undefined };
   const video = deliverable === 'video';
   const [downloadError, setDownloadError] = useState('');
   const [downloading, setDownloading] = useState(false);
-  const missing = missingContent(content, deliverable);
-  const issues = content?.copyReview?.issues || [];
+  const issues = reviewIssues || content?.copyReview?.issues || [];
   const ready = assetsComplete(project, media);
   const chosen = choicesComplete(content, video);
   const imageChoicePending = !video && content?.choicesRequired && content.selectedConcept == null;
@@ -83,8 +81,8 @@ export function InstagramStudio({ project, media, loading, onSettings, onContent
       {customMissing && <p role="status">Enter a caption word limit, and a duration between 5 and 180 seconds for video.</p>}
       <button className="primary-button" disabled={Boolean(loading) || customMissing} onClick={onGenerate}><Sparkles size={18} />{loading === 'content' ? 'Creating draft...' : content ? 'Generate replacement draft' : 'Generate Instagram draft'}</button>
     </section>
-    {content ? <div className="instagram-editor-layout"><section className="panel instagram-editor"><h3>{video ? 'Edit your script + storyboard' : 'Edit your image + caption'}</h3><p className="micro-note">Edit the draft in your own words. Your changes remain in the learning record.</p>
-      {content.captionVariants?.length === 3 && <fieldset className="scene-editor story-choices"><legend>Compare three caption treatments</legend><p className="support-text">Same approved story, different ways in. Which opening makes this audience curious, and which treatment carries the moment best? Choose one, then sharpen it below.</p>{content.captionVariants.map((option, index) => <label className="story-choice" key={index}><span><input type="radio" name="caption-treatment" checked={content.selectedCaption === index} disabled={Boolean(loading)} onChange={() => onChoose('caption', index)} /> <b>{index + 1}. {option.label}</b></span><span className="choice-copy">{option.primaryText}</span></label>)}</fieldset>}
+    {content ? <div className="instagram-editor-layout"><section className="panel instagram-editor"><h3>{video ? 'Edit your script + storyboard' : 'Edit your image + caption'}</h3><p className="micro-note">Editing and human verification are optional. You may approve your selected draft unchanged; any edits remain in the learning record.</p>
+      {content.captionVariants?.length === 3 && <fieldset className="scene-editor story-choices"><legend>Compare three caption treatments</legend><p className="support-text">Same approved story, different ways in. Which opening makes this audience curious, and which treatment carries the moment best? Choose one; edit it below if you wish.</p>{content.captionVariants.map((option, index) => <label className="story-choice" key={index}><span><input type="radio" name="caption-treatment" checked={content.selectedCaption === index} disabled={Boolean(loading)} onChange={() => onChoose('caption', index)} /> <b>{index + 1}. {option.label}</b></span><span className="choice-copy">{option.primaryText}</span></label>)}</fieldset>}
       {!video && content.imageConcepts?.length === 2 && <fieldset className="scene-editor story-choices"><legend>Compare two image concepts</legend><p className="support-text">These are directions, not generated images. Choose the moment and viewpoint that best complement your caption, then generate or upload the image.</p>{content.imageConcepts.map((option, index) => <label className="story-choice" key={index}><span><input type="radio" name="image-concept" checked={content.selectedConcept === index} disabled={Boolean(loading)} onChange={() => onChoose('concept', index)} /> <b>{index + 1}. {option.label}</b></span><span className="choice-copy">{option.visual}</span><small>Text overlay: {option.onScreen || 'None'}</small></label>)}</fieldset>}
       {content.captionVariants && <Field label="Why these choices? (optional)"><textarea rows="3" value={content.choiceRationale || ''} placeholder="Which detail or opening will connect with your audience? What would you change?" onChange={e => onRationale(e.target.value)} /></Field>}
       {content.choicesRequired && !chosen && <p className="copy-review" role="status">Choose a caption treatment{video ? '' : ' and an image concept'} before approval. If the comparison options are incomplete, generate a replacement draft. The preview shows a working draft, not an automatic selection.</p>}
@@ -101,9 +99,9 @@ export function InstagramStudio({ project, media, loading, onSettings, onContent
         {stale && <p role="status">The image direction or treatment changed. Regenerate this image or upload a replacement before approval.</p>}{asset?.source && <small>{asset.source} image</small>}
       </fieldset>; })}
       <Field label="Text overlay position"><select value={project.overlayPosition} onChange={e => onSettings('overlayPosition', e.target.value)}><option value="bottom">Bottom</option><option value="top">Top</option><option value="center">Center</option></select></Field>
-      <p className="support-text">{content.ethicalCheck}</p>{issues.length > 0 && <div className="error-banner"><b>Needs a human edit before approval</b><ul>{issues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
+      <p className="support-text">{content.ethicalCheck}</p>{issues.length > 0 && <details className="copy-review"><summary>Optional review notes ({issues.length})</summary><p>These AI suggestions do not block approval. Review or edit your selected draft if useful.</p><ul>{issues.map(issue => <li key={issue}>{issue}</li>)}</ul></details>}
       {!ready && <p className="micro-note">Add an image for {video ? 'every scene' : 'your post'} before approval. {busyText(loading)}</p>}
-      <button className="primary-button full" disabled={Boolean(loading) || !ready || !chosen || missing.length > 0 || issues.length > 0} onClick={onApprove}>Approve and review submission <ArrowRight size={18} /></button>
+      <button className="primary-button full" disabled={Boolean(loading) || !contentReadyForApproval(content, deliverable, ready)} onClick={onApprove}>Approve and review submission <ArrowRight size={18} /></button>
     </section><aside className="panel instagram-live-preview"><p className="eyebrow">Live preview</p><h3>{video ? 'Illustrated storyboard' : 'Your Instagram post'}</h3>{video ? <><p className="micro-note">Production plan with scene images and script. This does not export a finished video.</p><Frames project={project} media={media} /></> : <><InstagramPost project={project} media={media} /><div className="asset-buttons"><button className="secondary-button" disabled={!ready || downloading} onClick={() => download(true)}>Download post mockup</button><button className="secondary-button" disabled={!ready || downloading} onClick={() => download(false)}>Download clean image</button></div></>}{downloadError && <p role="alert">{downloadError}</p>}</aside></div> : <section className="panel package-empty"><ImageIcon size={32} /><h3>Your story is ready for Instagram.</h3><p>Choose an output and generate a draft. Then edit the copy and add your images.</p></section>}
   </div>;
 }
