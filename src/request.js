@@ -41,7 +41,7 @@ export function failureDetails(error) {
     IMAGE_TOO_LARGE: ['image-too-large', 'The generated image was too large to use. Generate another image or upload a smaller one.'],
     IMAGE_DIRECTION_REQUIRED: ['image-direction-required', 'Add an image direction before generating an image.'],
   };
-  if (Object.hasOwn(reasons, error?.code)) return { failureCode: error.code, failureCategory: reasons[error.code][0], explanation: reasons[error.code][1] + (error.code === 'IMAGE_REVIEW_REJECTED' && Array.isArray(error.reviewIssues) ? ' Review notes: ' + error.reviewIssues.filter(issue => typeof issue === 'string').slice(0, 4).map(issue => issue.slice(0, 300)).join(' ') : '') };
+  if (Object.hasOwn(reasons, error?.code)) return { failureCode: error.code, failureCategory: reasons[error.code][0], explanation: reasons[error.code][1] + (error.code === 'IMAGE_REVIEW_REJECTED' && Array.isArray(error.reviewIssues) ? ' Review notes: ' + error.reviewIssues.filter(issue => typeof issue === 'string').slice(0, 4).map(issue => issue.slice(0, 800)).join(' ') : '') };
   if (error?.name === 'TimeoutError') return { failureCategory: 'timeout', explanation: 'The request timed out. Your work is safe; try again.' };
   if (error?.name === 'AbortError') return { failureCategory: 'canceled', explanation: 'The request was canceled. Existing work was kept.' };
   return { failureCategory: 'service-or-connection-error', explanation: 'The request could not finish because of a service, connection or response error. Your work is safe; try again.' };

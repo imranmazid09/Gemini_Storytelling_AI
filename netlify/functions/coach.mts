@@ -2,7 +2,7 @@ import type { Config, Context } from "@netlify/functions";
 import copyEngine from '../../copy-engine/v1.json' with { type: 'json' };
 import { copyTask, copyIssues } from '../../shared/copy.mjs';
 import { choiceIssues } from '../../shared/choices.mjs';
-import { campaignTypeIssues, narrativeIssues, presentationIssues, repeatsCaption, imagePrompt, imageReviewPrompt, normalizeGeneratedTypography } from '../../shared/creative.mjs';
+import { campaignTypeIssues, narrativeIssues, presentationIssues, repeatsCaption, imagePrompt, imageReviewPrompt, imageRepairPrompt, normalizeGeneratedTypography } from '../../shared/creative.mjs';
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { BRIEF_FIELDS, missingBrief, missingContent } from "../../shared/brief.mjs";
 import { removeDuplicateSections } from "../../shared/response.mjs";
@@ -254,11 +254,15 @@ export default async function coach(req: Request, context: Context) {
       let imageProblems = '';
       for (let attempt = 0; attempt < 2; attempt++) {
         imageStage = 'generation';
-        const generated = await generateContent({ model: imageModel, contents: imagePrompt(payload) + (imageProblems ? `\nPrevious attempt failed review: ${imageProblems}. Use a simpler composition and completely blank surfaces.` : ''), config: { abortSignal: imageSignal(), responseModalities: ['IMAGE'], imageConfig: { aspectRatio: payload.aspectRatio === '9:16' ? '9:16' : '1:1', imageSize: '1K' } } });
+        const generated = await generateContent({ model: imageModel, contents: imagePrompt(payload) + (imageProblems ? imageRepairPrompt(imageProblems) : ''), config: { abortSignal: imageSignal(), responseModalities: ['IMAGE'], imageConfig: { aspectRatio: payload.aspectRatio === '9:16' ? '9:16' : '1:1', imageSize: '1K' } } });
         checkImageDeadline();
         const image = generated.candidates?.flatMap(candidate => candidate.content?.parts || []).find(part => part.inlineData?.data && part.inlineData?.mimeType?.startsWith('image/'))?.inlineData;
         if (!image?.data) return response({ error: 'The image service did not return an image. Your work is safe; try again or upload an image.', code: 'IMAGE_GENERATION_UNAVAILABLE' }, 422);
         if (image.data.length > 5_000_000) return response({ error: 'The generated image is too large. Try again or upload an image.', code: 'IMAGE_TOO_LARGE' }, 413);
+        if (payload.deliverable === 'Instagram Video Storyboard') {
+          output = { dataUrl: `data:${image.mimeType};base64,${image.data}`, source: 'AI-generated', model: imageModel, imageHash: hash(image.data), imageReview: { checked: false, reason: 'Storyboard review is optional and not run automatically.', attempts: attempt + 1, rejectedAttempts: 0 } };
+          break;
+        }
         imageStage = 'review';
         const review = await generateContent({ model, contents: [{ role: 'user', parts: [{ text: imageReviewPrompt(payload) }, { inlineData: { data: image.data, mimeType: image.mimeType } }] }], config: { abortSignal: imageSignal(), responseMimeType: 'application/json', temperature: 0.1 } });
         checkImageDeadline();
@@ -270,7 +274,7 @@ export default async function coach(req: Request, context: Context) {
         }
         imageProblems = Array.isArray(imageReview.issues) ? imageReview.issues.join('; ') : 'Image review could not confirm the constraints.';
       }
-      if (!output) return response({ error: 'The generated images did not pass the brief and image-safety review. Try a simpler direction or upload an image. Your work is safe.', code: 'IMAGE_REVIEW_REJECTED', reviewIssues: imageProblems.split('; ').filter(Boolean).slice(0, 4).map(issue => issue.slice(0, 300)) }, 422);
+      if (!output) return response({ error: 'The generated images did not pass the brief and image-safety review. Try a simpler direction or upload an image. Your work is safe.', code: 'IMAGE_REVIEW_REJECTED', reviewIssues: imageProblems.split('; ').filter(Boolean).slice(0, 4).map(issue => issue.slice(0, 800)) }, 422);
     }
     let cleanup = 0;
     let repairIssues: string[] = [];

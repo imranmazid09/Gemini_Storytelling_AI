@@ -159,6 +159,11 @@ assert.equal(storedImageCall.outputHash, createHash('sha256').update(JSON.string
 assert(!JSON.stringify([...__blobs.values()]).includes('aGVsbG8='), 'Verification storage must contain hashes, not images.');
 assert.equal((await coach(request({ action: 'image', payload: {}, session }), context)).status, 400);
 const generatedImage = { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'aGVsbG8=' } }] } }] };
+const beforeStoryboardCalls = __prompts.length;
+__responses.push(generatedImage);
+response = await coach(request({ action: 'image', payload: { prompt: 'An adult waits outside a cafe.', deliverable: 'Instagram Video Storyboard', frame: 1, sceneCount: 4 }, session }), context); output = await response.json();
+assert.equal(response.status, 200); assert(output.dataUrl); assert.equal(output.imageReview.checked, false);
+assert.equal(__prompts.length, beforeStoryboardCalls + 1, 'Storyboards generate directly without a second image-review call.');
 __responses.push(generatedImage, { usable: false, issues: ['Fabricated dated volunteer journal.'] }, generatedImage, { usable: false, issues: ['Readable words on the notebook.'] });
 response = await coach(request({ action: 'image', payload: { prompt: 'An adult points at a blank book.' }, session }), context);
 assert.equal(response.status, 422); output = await response.json(); assert(!output.dataUrl, 'A failed image review must never return the misleading image.');
