@@ -12,6 +12,7 @@ try {
   const project = { ...freshProject(), stage: 3, lockedBrief: { client: 'Fictional Client' }, content, assets: [{ id: 'fixture', source: 'Student-uploaded' }] };
   const html = renderToStaticMarkup(createElement(InstagramStudio, { project, media: { fixture: 'data:image/png;base64,fixture' }, loading: false }));
   assert(html.includes('Optional review notes (1)'));
+  assert(!html.includes('>Headline<'), 'Image post has no headline field.');
   assert(html.includes('Editing and human verification are optional.'));
   assert(!html.includes('Needs a human edit before approval'));
   assert.match(html, /<button class="primary-button full">Approve and review submission/);

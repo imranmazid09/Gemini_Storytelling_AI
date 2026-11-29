@@ -163,6 +163,7 @@ __responses.push(generatedImage, { usable: false, issues: ['Fabricated dated vol
 response = await coach(request({ action: 'image', payload: { prompt: 'An adult points at a blank book.' }, session }), context);
 assert.equal(response.status, 422); output = await response.json(); assert(!output.dataUrl, 'A failed image review must never return the misleading image.');
 assert.equal(output.code, 'IMAGE_REVIEW_REJECTED');
+assert.deepEqual(output.reviewIssues, ['Readable words on the notebook.']);
 __responses.push(generatedImage, { usable: false, issues: ['Readable words.'] }, generatedImage, { usable: true, issues: [] });
 response = await coach(request({ action: 'image', payload: { prompt: 'Hands over a blank book.' }, session }), context); output = await response.json();
 assert.equal(response.status, 200); assert.equal(output.imageReview.attempts, 2); assert.equal(output.imageReview.rejectedAttempts, 1);

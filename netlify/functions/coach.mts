@@ -2,7 +2,7 @@ import type { Config, Context } from "@netlify/functions";
 import copyEngine from '../../copy-engine/v1.json' with { type: 'json' };
 import { copyTask, copyIssues } from '../../shared/copy.mjs';
 import { choiceIssues } from '../../shared/choices.mjs';
-import { campaignTypeIssues, narrativeIssues, presentationIssues, repeatsCaption, imagePrompt, normalizeGeneratedTypography } from '../../shared/creative.mjs';
+import { campaignTypeIssues, narrativeIssues, presentationIssues, repeatsCaption, imagePrompt, imageReviewPrompt, normalizeGeneratedTypography } from '../../shared/creative.mjs';
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { BRIEF_FIELDS, missingBrief, missingContent } from "../../shared/brief.mjs";
 import { removeDuplicateSections } from "../../shared/response.mjs";
@@ -260,7 +260,7 @@ export default async function coach(req: Request, context: Context) {
         if (!image?.data) return response({ error: 'The image service did not return an image. Your work is safe; try again or upload an image.', code: 'IMAGE_GENERATION_UNAVAILABLE' }, 422);
         if (image.data.length > 5_000_000) return response({ error: 'The generated image is too large. Try again or upload an image.', code: 'IMAGE_TOO_LARGE' }, 413);
         imageStage = 'review';
-        const review = await generateContent({ model, contents: [{ role: 'user', parts: [{ text: `Review this generated classroom campaign image against the approved direction and constraints. Direction: ${payload.prompt}. Story: ${payload.context || ''}. Brief: ${payload.brief || ''}. Fail if there are readable words or numbers on props, fabricated journals/training records/dates/named beneficiaries, unsupported claims, or child faces when prohibited. Abstract unrecognizable marks are acceptable. Also fail if it substitutes a static unrelated desk flat lay for an approved action or ignores the selected treatment ${payload.visualStyle || 'candid'}. Do not invent violations. Return JSON: {"usable":true,"issues":[]} with short specific issues when false.` }, { inlineData: { data: image.data, mimeType: image.mimeType } }] }], config: { abortSignal: imageSignal(), responseMimeType: 'application/json', temperature: 0.1 } });
+        const review = await generateContent({ model, contents: [{ role: 'user', parts: [{ text: imageReviewPrompt(payload) }, { inlineData: { data: image.data, mimeType: image.mimeType } }] }], config: { abortSignal: imageSignal(), responseMimeType: 'application/json', temperature: 0.1 } });
         checkImageDeadline();
         const imageReview = JSON.parse(cleanJson(review.text || '{}'));
         if (typeof imageReview.usable !== 'boolean' || !Array.isArray(imageReview.issues) || imageReview.issues.some((issue: unknown) => typeof issue !== 'string')) throw new Error('Invalid image review');
@@ -270,7 +270,7 @@ export default async function coach(req: Request, context: Context) {
         }
         imageProblems = Array.isArray(imageReview.issues) ? imageReview.issues.join('; ') : 'Image review could not confirm the constraints.';
       }
-      if (!output) return response({ error: 'The generated images did not pass the brief and image-safety review. Try a simpler direction or upload an image. Your work is safe.', code: 'IMAGE_REVIEW_REJECTED' }, 422);
+      if (!output) return response({ error: 'The generated images did not pass the brief and image-safety review. Try a simpler direction or upload an image. Your work is safe.', code: 'IMAGE_REVIEW_REJECTED', reviewIssues: imageProblems.split('; ').filter(Boolean).slice(0, 4).map(issue => issue.slice(0, 300)) }, 422);
     }
     let cleanup = 0;
     let repairIssues: string[] = [];
