@@ -32,7 +32,7 @@ for (const example of cases) {
     assert.deepEqual(presentationIssues({ ...output, primaryText: variant.primaryText }, payload), []);
   }
   if (example.id === 'volunteer-doubt') assert(!/flashcards|predators|reading (?:aloud|out loud)/i.test(output.captionVariants.map(v => v.primaryText).join(' ')), 'Do not import unsupplied training props or child conversation.');
-  results.push({ id: example.id, seconds: (Date.now()-start)/1000, source: example.story, captions: output.captionVariants, images: output.imageConcepts, reviewIssues: output.copyReview?.issues || [] });
+  results.push({ id: example.id, seconds: (Date.now()-start)/1000, source: example.story, hookPlanning: output.hookPlanning, captions: output.captionVariants, images: output.imageConcepts, reviewIssues: output.copyReview?.issues || [] });
   console.log(JSON.stringify(results.at(-1)));
 }
 await fs.writeFile(process.env.STORYLAB_REVIEW_OUTPUT || '/private/tmp/storylab-hook-review.json', JSON.stringify(results, null, 2));

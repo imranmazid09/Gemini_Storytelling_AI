@@ -99,7 +99,7 @@ for (const framework of ['threeAct', 'storybrand', 'freytag']) {
   const calls = __prompts.slice(start);
   assert(calls[0].config.systemInstruction.includes('Selected framework: ' + framework));
   assert(calls[0].config.systemInstruction.includes('INTERNAL creative guide'));
-  assert.equal(calls[0].config.thinkingConfig.thinkingLevel, 'MINIMAL', 'Drafting stays bounded while editorial review uses the more careful setting.');
+  assert.equal(calls[0].config.thinkingConfig.thinkingLevel, 'LOW', 'Drafting stays bounded while editorial review uses the more careful setting.');
   const reviewInput = JSON.parse(calls[1].contents);
   assert.equal(reviewInput.storyFramework, framework);
   assert(reviewInput.frameworkGuidance.length > 50);

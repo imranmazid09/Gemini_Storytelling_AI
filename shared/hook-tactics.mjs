@@ -67,3 +67,5 @@ export function captionResponseSchema(payload, plan = defaultHookPlan) {
   }
   return { type: 'object', properties, required };
 }
+
+export const hookPlanResponseSchema = { type: 'object', properties: { barrierId: { type: 'string', enum: library.barriers.map(b => b.id) }, tacticIds: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'string', enum: storyHookTactics.map(t => t.id) } } }, required: ['barrierId', 'tacticIds'] };
