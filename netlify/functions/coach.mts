@@ -8,7 +8,7 @@ import { BRIEF_FIELDS, missingBrief, missingContent } from "../../shared/brief.m
 import { removeDuplicateSections } from "../../shared/response.mjs";
 import { hash, token, records, validSession } from "../lib/records.mts";
 import { aiFailure } from '../lib/ai-errors.mjs';
-import { hookTacticPrompt, normalizeHookTactics, hookTacticIssues } from '../../shared/hook-tactics.mjs';
+import { hookTacticPrompt, normalizeHookTactics, hookTacticIssues, hookPlanPrompt, validateHookPlan, defaultHookPlan } from '../../shared/hook-tactics.mjs';
 import { retryTransient } from '../lib/ai-retry.mjs';
 
 type Action = "brief" | "feedback" | "content" | "production" | "image";
@@ -51,7 +51,7 @@ function validateResult(action: Action, result: Record<string, any>, payload: Re
   return fields(result, ['summary', 'accessibility', 'educatorSummary']) && Array.isArray(result.scenes) && result.scenes.length > 0 && result.scenes.every((scene: any) => fields(scene, ['stage', 'time', 'visual', 'audio', 'onScreen']));
 }
 
-function promptFor(action: Action, payload: Record<string, unknown>) {
+function promptFor(action: Action, payload: Record<string, unknown>, hookPlan = defaultHookPlan) {
   const context = JSON.stringify(payload, null, 2);
   const shared = `You are StoryLab Pro, an attentive AdPR storytelling coach. Students create social media
 posts or ads for fictional nonprofit or for-profit classroom clients. This is advertising storytelling training: connect an audience tension to a credible brand role, one message and an actionable CTA. Help them make strategic content more human,
@@ -142,7 +142,7 @@ Return JSON exactly shaped as:
 ${copyEngine.systemPrompt}
 ${copyEngine.storyAdaptation}
 ${copyEngine.hookContract}
-${hookTacticPrompt()}
+${hookTacticPrompt(hookPlan)}
 Selected framework: ${payload.storyFramework || 'not specified; infer only from the supplied beats'}.
 Framework guidance: ${copyEngine.frameworks[String(payload.storyFramework) as keyof typeof copyEngine.frameworks] || 'Honor the supplied structure without assuming a three-act template.'}
 Banned phrases: ${copyEngine.bannedPhrases.join(", ")}.
@@ -217,7 +217,8 @@ export default async function coach(req: Request, context: Context) {
   }
 
   const model = (body.action === "content" ? (Netlify.env.get("GEMINI_CONTENT_MODEL") || "gemini-3.5-flash") : undefined) || Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
-  const { systemInstruction, prompt } = body.action === 'image' ? { systemInstruction: '', prompt: '' } : promptFor(body.action, payload)!;
+  let systemInstruction = '', prompt = '';
+  let hookPlan = defaultHookPlan;
 
   let imageStage = 'generation';
   let imageDeadline = 0;
@@ -230,6 +231,14 @@ export default async function coach(req: Request, context: Context) {
       (signal: AbortSignal) => ai.models.generateContent({ ...options, config: { ...options.config, abortSignal: signal } }),
       { deadline: requestDeadline, signal: options.config?.abortSignal },
     );
+    if (body.action === 'content' && payload.requireChoices) {
+      try {
+        const planned = await generateContent({ model: Netlify.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite', contents: JSON.stringify({ brief: payload.briefFields || payload.brief, story: payload.story }), config: { systemInstruction: hookPlanPrompt(), responseMimeType: 'application/json', temperature: 0.2, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL }, abortSignal: AbortSignal.timeout(3500) } });
+        const candidate = JSON.parse(cleanJson(planned.text || '{}'));
+        if (validateHookPlan(candidate)) hookPlan = candidate;
+      } catch { /* Keep the request recoverable with a default story-first set. */ }
+    }
+    if (body.action !== 'image') ({ systemInstruction, prompt } = promptFor(body.action, payload, hookPlan)!);
     let output: Record<string, any> | undefined;
     if (body.action === 'image') {
       if (typeof payload.prompt !== 'string' || !payload.prompt.trim()) return response({ error: 'An approved image direction is required.', code: 'IMAGE_DIRECTION_REQUIRED' }, 400);
