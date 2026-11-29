@@ -28,6 +28,7 @@ for (const example of cases) {
     assert.deepEqual(copyIssues({ ...output, primaryText: variant.primaryText, cta: variant.primaryText.trim().split('\n').filter(Boolean).at(-1) }, payload), []);
     assert.deepEqual(presentationIssues({ ...output, primaryText: variant.primaryText }, payload), []);
   }
+  if (example.id === 'volunteer-doubt') assert(!/flashcards|predators|reading (?:aloud|out loud)/i.test(output.captionVariants.map(v => v.primaryText).join(' ')), 'Do not import unsupplied training props or child conversation.');
   results.push({ id: example.id, seconds: (Date.now()-start)/1000, source: example.story, captions: output.captionVariants, images: output.imageConcepts, reviewIssues: output.copyReview?.issues || [] });
   console.log(JSON.stringify(results.at(-1)));
 }

@@ -152,7 +152,7 @@ backoff and jitter, within one shared 27-second server deadline for each AI requ
 SDK retryOptions are left unset: the installed SDK then preserves HTTP status codes without its own retry wrapper.
 The actual-SDK regression test covers overload recovery and permanent-error handling. Authentication, permission, billing, validation,
 safety and usage-limit errors are not automatically retried. Run `npm run test:ai-retry` for the focused tests.
-Gemini 3 drafting requests use MINIMAL thinking for interactive latency; story coaching and the
+Gemini 3 brief and production requests use MINIMAL thinking for interactive latency; content drafting, story coaching and the
 separate editorial review use LOW. Story, alignment and responsibility instructions are unchanged.
 Version 2.3 passes the student's selected framework into generation and editorial review. An internal
 creative guide selects the focal experience, pressure, pivotal moment and demonstrated change;
