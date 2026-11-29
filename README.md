@@ -47,6 +47,7 @@ To test coaching locally, configure Netlify development environment variables fo
 ```txt
 GEMINI_API_KEY=your_server_side_gemini_api_key
 GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_CONTENT_MODEL=gemini-3.5-flash
 GEMINI_IMAGE_MODEL=gemini-3.1-flash-image
 ```
 
@@ -216,3 +217,5 @@ Instagram Content Studio review notes are advisory. Students may keep their sele
 Every caption treatment opens with an earned hook, develops a visible source-supported obstacle or choice, and gives the turn its own beat before required details and one final CTA. Craft examples distinguish a bland urgency summary from a recognizable dilemma. Image concepts make the approved challenge or decision visible through action and composition. Stronger pacing never authorizes invented quantities, timelines, dialogue, crowds or product effects. Review remains optional.
 
 Run `STORYLAB_URL=<deployment> node tests/hook-live.mjs` for opt-in real-provider comparisons across a deadline dilemma, a quiet everyday shift and nonprofit volunteer doubt. The test checks facts and format; inspect its saved output for creative quality.
+
+Step 3 uses Gemini Flash for content drafting and its editorial review, with LOW thinking; other text actions retain the latency-oriented Flash-Lite default. `GEMINI_CONTENT_MODEL` overrides the content-specific default. Preview timing and source fidelity should be checked before changing these models.
