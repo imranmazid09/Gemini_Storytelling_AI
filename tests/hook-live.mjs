@@ -1,6 +1,7 @@
 // Opt-in real-provider comparison using fictional source stories. Consumes API usage.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { storyHookTactics } from '../shared/hook-tactics.mjs';
 import { copyIssues } from '../shared/copy.mjs';
 import { presentationIssues } from '../shared/creative.mjs';
 const origin = process.env.STORYLAB_URL;
@@ -19,8 +20,10 @@ for (const example of cases) {
   const response = await fetch(origin + '/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'content', payload }), signal: AbortSignal.timeout(35000) });
   const output = await response.json();
   assert(response.ok, `${example.id}: ${output.error}`);
-  assert.equal(output.copyEngineVersion, '2.5.0');
+  assert.equal(output.copyEngineVersion, '2.6.0');
   assert.equal(output.captionVariants.length, 3);
+  assert.equal(new Set(output.captionVariants.map(v => v.hookTacticId)).size, 3);
+  assert(output.captionVariants.every(v => storyHookTactics.some(t => t.id === v.hookTacticId) && v.hookReason));
   for (const variant of output.captionVariants) {
     const opening = variant.primaryText.trim().split('\n')[0];
     assert(opening && opening.length <= 80);
@@ -29,7 +32,7 @@ for (const example of cases) {
     assert.deepEqual(presentationIssues({ ...output, primaryText: variant.primaryText }, payload), []);
   }
   if (example.id === 'volunteer-doubt') assert(!/flashcards|predators|reading (?:aloud|out loud)/i.test(output.captionVariants.map(v => v.primaryText).join(' ')), 'Do not import unsupplied training props or child conversation.');
-  results.push({ id: example.id, seconds: (Date.now()-start)/1000, source: example.story, captions: output.captionVariants, images: output.imageConcepts, reviewIssues: output.copyReview?.issues || [] });
+  results.push({ id: example.id, seconds: (Date.now()-start)/1000, source: example.story, hookPlanning: output.hookPlanning, captions: output.captionVariants, images: output.imageConcepts, reviewIssues: output.copyReview?.issues || [] });
   console.log(JSON.stringify(results.at(-1)));
 }
 await fs.writeFile(process.env.STORYLAB_REVIEW_OUTPUT || '/private/tmp/storylab-hook-review.json', JSON.stringify(results, null, 2));

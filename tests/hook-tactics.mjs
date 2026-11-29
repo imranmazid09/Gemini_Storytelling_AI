@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { storyHookTactics, normalizeHookTactics, hookTacticIssues, hookTacticPrompt, validateHookPlan, defaultHookPlan, captionResponseSchema } from '../shared/hook-tactics.mjs';
+const library = JSON.parse(await fs.readFile('copy-engine/hook-mill-tactics.json', 'utf8'));
+assert.equal(library.tactics.length, 33);
+assert.equal(new Set(library.tactics.map(t => t.id)).size, 33);
+assert(storyHookTactics.length >= 10);
+assert(storyHookTactics.every(t => t.requiresEvidence.length === 0));
+for (const id of ['statistic', 'social_proof', 'authority', 'bold_claim', 'urgency', 'fomo', 'confession', 'price_anchor']) assert(!storyHookTactics.some(t => t.id === id));
+const result = { captionVariants: ['curiosity', 'question', 'contrast'].map(hookTacticId => ({ label: 'Treatment', hookTacticId, hookReason: 'Fits the audience dilemma.', primaryText: 'An opening and its story.', hookTacticName: 'Invented name', hookRiskNote: 'Invented caution' })) };
+const normalized = normalizeHookTactics(result);
+assert.deepEqual(hookTacticIssues(normalized), []);
+assert.equal(normalized.captionVariants[0].hookTacticName, 'Curiosity');
+assert.equal(normalized.captionVariants[0].hookRiskNote, library.tactics.find(t => t.id === 'curiosity').riskNote);
+assert.equal(normalized.captionVariants[1].hookRiskNote, undefined, 'Do not preserve generated cautions as library text.');
+assert.equal(result.captionVariants[0].hookTacticName, 'Invented name', 'Normalization does not mutate saved originals.');
+assert(hookTacticIssues({ captionVariants: [result.captionVariants[0], result.captionVariants[0], result.captionVariants[2]] }).some(i => i.includes('different hook tactic')));
+assert(hookTacticIssues({ captionVariants: [{ hookTacticId: 'statistic' }, result.captionVariants[1], result.captionVariants[2]] }).some(i => i.includes('unapproved evidence')));
+assert.deepEqual(hookTacticIssues({ captionVariants: [{ label: 'Older saved choice', primaryText: 'Kept.' }] }), []);
+assert(hookTacticPrompt().includes('PAYOFF CHECK'));
+assert(hookTacticPrompt().includes('not a validated psychological model'));
+console.log('PASS: library integrity, narrative/evidence eligibility, distinct tactics, canonical risk notes, saved-draft compatibility and payoff guidance.');
+
+assert(validateHookPlan(defaultHookPlan));
+assert(!validateHookPlan({ barrierId: 'attention', tacticIds: ['question', 'question', 'contrast'] }));
+assert(!validateHookPlan({ barrierId: 'attention', tacticIds: ['question', 'statistic', 'contrast'] }));
+assert(!validateHookPlan({ barrierId: 'invented-barrier', tacticIds: defaultHookPlan.tacticIds }));
+
+const postSchema = captionResponseSchema({ deliverable: 'Instagram Image Post', requireChoices: true });
+assert(postSchema.required.includes('captionVariants'));
+assert(postSchema.required.includes('imageConcepts'));
+assert.deepEqual(postSchema.properties.captionVariants.items.properties.hookTacticId.enum, defaultHookPlan.tacticIds);
+assert(postSchema.properties.frames.items.required.includes('copy'));
+assert.equal(postSchema.properties.frames.minItems, 1);
+assert.equal(captionResponseSchema({ deliverable: 'Instagram Video Storyboard', sceneCount: 4 }).properties.frames.minItems, 4);
