@@ -1,3 +1,4 @@
+import { engagementCounts, commenterUsername } from '../shared/engagement.mjs';
 import QRCode from 'qrcode';
 import { briefText } from '../shared/brief.mjs';
 import { learningSummary } from './project.js';
@@ -35,6 +36,7 @@ ${block('Student reflection', report.reflection || 'No reflection entered.')}
 ${report.content?.captionVariants ? block('Storytelling comparisons and student choices', readable({ captionTreatments: report.content.captionVariants, imageConcepts: report.content.imageConcepts || [], selectedCaption: Number.isInteger(report.content.selectedCaption) ? `${report.content.selectedCaption + 1}: ${report.content.captionVariants[report.content.selectedCaption]?.label}` : 'Not selected', selectedImageConcept: Number.isInteger(report.content.selectedConcept) ? `${report.content.selectedConcept + 1}: ${report.content.imageConcepts?.[report.content.selectedConcept]?.label}` : (report.deliverable === 'video' ? 'Not applicable: storyboard scenes' : 'Not selected'), studentExplanation: report.content.choiceRationale || 'No explanation entered.', note: 'Options are AI-generated. Selections and explanations describe recorded decisions, not proof of authorship or a grade. Final edited copy appears in the production handoff.' })) : ''}
 ${block('Content production handoff', outputText(report))}
 ${block('Student story draft', Object.entries(report.arcDrafts).map(([key, value]) => `${key}: ${value}`).join('\n'))}
+${block('Mockup engagement settings', readable({ previewOnly: true, counts: Object.fromEntries(engagementCounts(report).map(count => [count.label, count.visible ? count.value : 'Hidden'])), exampleComment: report.exampleComment || 'None', commenterUsername: commenterUsername(report), commenterPortrait: 'AI-generated fictional adult' }))}
 ${block('Instagram image decisions', readable(report.assets || []))}
 ${block('Latest coaching feedback', readable(report.feedback))}
 <section><h2>Timestamped decisions and changes</h2>${report.history.map(event => `<article><b>${escape(event.action)}</b><p>${escape(event.at)}${event.endedAt ? ` → ${escape(event.endedAt)}` : ''}</p><p>${escape(event.detail)}</p>${Object.hasOwn(event, 'before') ? `<b>Before</b><pre>${escape(typeof event.before === 'string' ? event.before : readable(event.before))}</pre><b>After</b><pre>${escape(typeof event.after === 'string' ? event.after : readable(event.after))}</pre>` : ''}</article>`).join('')}</section>

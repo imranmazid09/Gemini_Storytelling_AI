@@ -87,8 +87,8 @@ try {
   assert((await state()).history.some(event => event.action === 'Image review retry succeeded' && event.rejectedAttempts === 1));
   await page.getByLabel('Instagram username').fill('copperline.campus');
   await page.getByLabel('Location (optional)').fill('Campus market');
-  await page.getByLabel('Show simulated engagement').check();
-  await page.getByLabel('Simulated likes').fill('42');
+  await page.getByLabel('Show engagement counts').check();
+  await page.getByLabel('Number of likes').fill('42');
   await page.getByLabel('Example comment (optional)').fill('Looks like a good study break.');
   const png = await getDownload('Download post mockup', '/private/tmp/storylab-instagram-post.png');
   assert.equal(png.subarray(1,4).toString(), 'PNG');

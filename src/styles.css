@@ -1423,15 +1423,26 @@ main {
 .image-placeholder { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 24px; color: #63716c; text-align: center; }
 .image-overlay { position: absolute; left: 0; width: 100%; padding: 5% 6.67%; color: white; background: rgba(0,0,0,.64); font: 700 clamp(16px,2.2vw,28px)/1.25 Arial,sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }
 .overlay-bottom { bottom: 0; }.overlay-top { top: 0; }.overlay-center { top: 50%; transform: translateY(-50%); }
-.ig-actions { display: flex; gap: 16px; padding: 16px; }
+.ig-actions { display: flex; gap: 16px; padding: 16px; align-items: center; }
 .ig-actions svg { width: 24px; height: 24px; stroke-width: 1.8; }
 .ig-actions .ig-save { margin-left: auto; }
 .ig-copy { padding: 0 16px 16px; }
 .ig-copy > p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.ig-likes { display: block; margin-bottom: 8px; }
+.ig-engagement-item { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .ig-more { border: 0; background: transparent; color: #666; padding: 8px 0; font: inherit; }
 .ig-time { display: block; margin-top: 16px; font-size: 11px; color: #666; text-transform: uppercase; }
-.ig-comment { margin-top: 8px; }.ig-comment small { color: #666; }
+.ig-comment { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; }
+.ig-comment p { flex: 1; min-width: 0; margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ig-comment > svg { flex-shrink: 0; margin-top: 6px; }
+.ig-comment-avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; object-fit: cover; }
+.engagement-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.engagement-settings .field { margin: 8px 0 0; }
+.engagement-settings .toggle-row { flex-wrap: nowrap; gap: 8px; margin: 16px 0 8px; font-size: 13px; }
+.engagement-settings .toggle-row input { flex-shrink: 0; }
+.commenter-settings { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.commenter-settings .field { flex: 1; margin: 0; min-width: 160px; }
+.commenter-settings > small { flex-basis: 100%; color: var(--muted); }
+@media(max-width:480px) { .engagement-settings { grid-template-columns: 1fr; }.ig-actions { gap: 12px; padding: 12px; }.ig-actions svg { width: 22px; height: 22px; }.ig-engagement-item { gap: 4px; font-size: 12px; } }
 .ig-comment-placeholder { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 16px; border-top: 1px solid #eee; color: #666; }
 .ig-comment-placeholder span { color: #1865f2; }
 .storyboard-grid { display: grid; gap: 24px; margin-top: 24px; }
