@@ -259,6 +259,10 @@ export default async function coach(req: Request, context: Context) {
         const image = generated.candidates?.flatMap(candidate => candidate.content?.parts || []).find(part => part.inlineData?.data && part.inlineData?.mimeType?.startsWith('image/'))?.inlineData;
         if (!image?.data) return response({ error: 'The image service did not return an image. Your work is safe; try again or upload an image.', code: 'IMAGE_GENERATION_UNAVAILABLE' }, 422);
         if (image.data.length > 5_000_000) return response({ error: 'The generated image is too large. Try again or upload an image.', code: 'IMAGE_TOO_LARGE' }, 413);
+        if (payload.deliverable === 'Instagram Video Storyboard') {
+          output = { dataUrl: `data:${image.mimeType};base64,${image.data}`, source: 'AI-generated', model: imageModel, imageHash: hash(image.data), imageReview: { checked: false, reason: 'Storyboard review is optional and not run automatically.', attempts: attempt + 1, rejectedAttempts: 0 } };
+          break;
+        }
         imageStage = 'review';
         const review = await generateContent({ model, contents: [{ role: 'user', parts: [{ text: imageReviewPrompt(payload) }, { inlineData: { data: image.data, mimeType: image.mimeType } }] }], config: { abortSignal: imageSignal(), responseMimeType: 'application/json', temperature: 0.1 } });
         checkImageDeadline();
