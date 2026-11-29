@@ -8,6 +8,7 @@ import { BRIEF_FIELDS, missingBrief, missingContent } from "../../shared/brief.m
 import { removeDuplicateSections } from "../../shared/response.mjs";
 import { hash, token, records, validSession } from "../lib/records.mts";
 import { aiFailure } from '../lib/ai-errors.mjs';
+import { hookTacticPrompt, normalizeHookTactics, hookTacticIssues } from '../../shared/hook-tactics.mjs';
 import { retryTransient } from '../lib/ai-retry.mjs';
 
 type Action = "brief" | "feedback" | "content" | "production" | "image";
@@ -141,12 +142,13 @@ Return JSON exactly shaped as:
 ${copyEngine.systemPrompt}
 ${copyEngine.storyAdaptation}
 ${copyEngine.hookContract}
+${hookTacticPrompt()}
 Selected framework: ${payload.storyFramework || 'not specified; infer only from the supplied beats'}.
 Framework guidance: ${copyEngine.frameworks[String(payload.storyFramework) as keyof typeof copyEngine.frameworks] || 'Honor the supplied structure without assuming a three-act template.'}
 Banned phrases: ${copyEngine.bannedPhrases.join(", ")}.
 Format guidance: ${copyEngine.formats[String(payload.deliverable) as keyof typeof copyEngine.formats] || copyEngine.formats["Instagram Image Post"]}
 Craft examples (sourceStory is an example only; never borrow its events or names when absent from this student's story): ${JSON.stringify(copyEngine.examples)}
-Opening approaches, used inside the caption generation, not a separate workshop: ${JSON.stringify(copyEngine.openingApproaches)}
+Use the Hook Mill eligible tactics and audience barriers above instead of a fixed set of three opening formulas. This happens within caption generation, not a separate hook workshop.
 Translate the student's approved story directly into the selected Instagram format. The creative brief is unchanged; the selected studio format determines this output. Apply campaign-mode standards. Preserve approved facts, mandatory details and the CTA without embellishment. Do not invent student rationale.
 Use the internal guide to select, compress and stage the moment, not to summarize every beat. Do not reduce it to benefits or props. Prioritize this story over sample wording. Preserve supplied third-person fictional events without presenting them as a real testimonial. The requested creative energy is ${payload.creativeEnergy || 'Lively and relatable'}; fit it to the brief's tone and context, without making serious situations frivolous.
 For Instagram Image Post, return exactly one still-image frame centered on a decisive action or surprising juxtaposition grounded in the story. Describe viewpoint, subject action, composition and focal point. No video motion, shot sequence, timestamps or audio. Caption length must be no more than the requested word limit. Optional text overlay is at most 5 words and must add a different thought, not repeat or paraphrase the caption or CTA; leave it empty if it adds nothing. Do not default to the mandatory logistics or an oversized recruitment banner on the image. Image treatment: ${payload.visualStyle || 'candid'}. Put all required factual details in the caption even when the overlay is empty.
@@ -154,7 +156,7 @@ For Instagram Video Storyboard, return exactly the requested sceneCount. Every s
 When hashtags is false, do not add hashtags. When true, add a few relevant hashtags after the CTA on a separate line. Include emojis only when emojis is true. Never invent engagement statistics.`,
         prompt: `${copyTask(payload)}
 Create an editable social content draft.
-${payload.requireChoices ? `Also return captionVariants: exactly three objects {"label":"short treatment name","primaryText":"complete caption"}. Each must carry the SAME approved story, required facts and final CTA within the word limit, but each MUST begin with a hook and use a genuinely different hook strategy: a source-supported dilemma/question, a specific contrast, or an unresolved action/revealing detail. Adapt the strategies to the source rather than forcing all three. Vary emphasis or narrative distance, not synonym swaps. Keep framework and tone. primaryText at top level must equal the first variant. Never invent student rationale or select an option for them.
+${payload.requireChoices ? `Also return captionVariants: exactly three objects {"label":"tactic name and short treatment name","hookTacticId":"eligible tactic ID","hookReason":"short audience/barrier fit explanation","primaryText":"complete caption"}. Each must carry the SAME approved story, required facts and final CTA within the word limit, but each MUST begin with a hook and use a DIFFERENT eligible Hook Mill tactic ID in each option, chosen for the audience barrier. Apply its actual construction principle, not only its label. Vary emphasis or narrative distance, not synonym swaps. Keep framework and tone. primaryText at top level must equal the first variant. Never invent student rationale or select an option for them.
 ${payload.deliverable === 'Instagram Image Post' ? 'Also return imageConcepts: exactly two objects {"label":"short concept name","visual":"complete still-image direction","altText":"accessible description","onScreen":"optional overlay or empty string"}. Show different story-grounded actions, viewpoints or compositions, not unrelated props or different filters. Each must complement all three captions and honor privacy. Leave overlays empty unless they add a genuinely different thought. The first concept must match the top-level frame.' : 'Keep one coherent timed storyboard; caption alternatives must match its actual scenes.'}` : ''}
 ${context}
 Return JSON shaped as:
@@ -283,7 +285,7 @@ export default async function coach(req: Request, context: Context) {
       }
       let parsed;
       try { parsed = JSON.parse(cleanJson(result.text || "")); } catch { if (!attempt) continue; if (bestCopy) { output = { ...bestCopy.draft, aiGenerated: true, copyEngineVersion: copyEngine.version, copyReview: { version: copyEngine.version, issues: bestCopy.issues } }; cleanup = bestCopy.cleanup; break; } throw new Error('Invalid JSON'); }
-      const deduped = removeDuplicateSections(normalizeGeneratedTypography(parsed));
+      const deduped = removeDuplicateSections(normalizeGeneratedTypography(body.action === "content" ? normalizeHookTactics(parsed) : parsed));
       if (deduped.removed && !attempt) { repairIssues = ['Remove repeated labeled sections.']; continue; }
       if (!validateResult(body.action, deduped.result, payload)) { if (!attempt) { repairIssues = body.action === 'brief' && campaignTypeIssues(deduped.result).length ? campaignTypeIssues(deduped.result) : ['Complete all required fields and structured frames/cards.']; previousDraft = JSON.stringify(deduped.result); continue; } if (bestCopy) { output = { ...bestCopy.draft, aiGenerated: true, copyEngineVersion: copyEngine.version, copyReview: { version: copyEngine.version, issues: bestCopy.issues } }; cleanup = bestCopy.cleanup; break; } throw new Error('Incomplete AI response'); }
       if (body.action === 'content' && String(payload.deliverable || '').startsWith('Instagram ')) {
@@ -300,7 +302,7 @@ export default async function coach(req: Request, context: Context) {
         delete deduped.result.selectedConcept;
         delete deduped.result.choiceRationale;
       }
-      const issues = body.action === 'content' ? [...copyIssues(deduped.result, payload), ...presentationIssues(deduped.result, payload), ...choiceIssues(deduped.result, payload)] : [];
+      const issues = body.action === 'content' ? [...copyIssues(deduped.result, payload), ...presentationIssues(deduped.result, payload), ...choiceIssues(deduped.result, payload), ...hookTacticIssues(deduped.result)] : [];
       if (body.action === 'content' && deduped.result.storyTrace) {
         const mappingIssues = narrativeIssues(deduped.result, payload);
         if (mappingIssues.length) deduped.result.sourceMappingIssues = mappingIssues;
@@ -310,7 +312,7 @@ export default async function coach(req: Request, context: Context) {
         try {
           const review = await generateContent({
             model,
-            contents: JSON.stringify({ brief: payload.briefFields || payload.brief, story: payload.story, storyFramework: payload.storyFramework, frameworkGuidance: copyEngine.frameworks[String(payload.storyFramework) as keyof typeof copyEngine.frameworks], format: payload.deliverable, creativeEnergy: payload.creativeEnergy, ...(payload.requireChoices ? { comparisonReview: 'Review ALL three captionVariants and ' + (payload.deliverable === 'Instagram Image Post' ? 'both imageConcepts. Concepts must be meaningfully different story-grounded compositions.' : 'the actual timed storyboard scenes. Video does not require alternative image concepts.') + ' Flag generic or interchangeable variants, invented events, unsupported claims or privacy violations in any option. All options must preserve the same approved story and serve the audience. Do not demand different events when the source supplies only one moment. Optional overlays may be omitted when pairing options; do not fail on simple caption repetition that can be omitted.' } : {}), candidate: deduped.result }),
+            contents: JSON.stringify({ brief: payload.briefFields || payload.brief, story: payload.story, storyFramework: payload.storyFramework, frameworkGuidance: copyEngine.frameworks[String(payload.storyFramework) as keyof typeof copyEngine.frameworks], format: payload.deliverable, creativeEnergy: payload.creativeEnergy, ...(payload.requireChoices ? { comparisonReview: 'Review ALL three captionVariants and ' + (payload.deliverable === 'Instagram Image Post' ? 'both imageConcepts. Concepts must be meaningfully different story-grounded compositions.' : 'the actual timed storyboard scenes. Video does not require alternative image concepts.') + ' Check that each first line actually uses its declared hook tactic, each ID is different, and the body delivers the hook payoff without turning the caption into a listicle or sales offer. Flag generic or interchangeable variants, invented events, unsupported claims or privacy violations in any option. All options must preserve the same approved story and serve the audience. Do not demand different events when the source supplies only one moment. Optional overlays may be omitted when pairing options; do not fail on simple caption repetition that can be omitted.' } : {}), candidate: deduped.result }),
             config: { systemInstruction: copyEngine.editorialReview, temperature: 0.1, responseMimeType: 'application/json', abortSignal: AbortSignal.timeout(remaining()), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: model.startsWith('gemini-3.5-flash') ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL } } : {}), responseJsonSchema: { type: 'object', properties: { issues: { type: 'array', items: { type: 'string' }, maxItems: 4 }, omitOverlay: { type: 'boolean' } }, required: ['issues', 'omitOverlay'], additionalProperties: false } },
           });
           const checked = JSON.parse(cleanJson(review.text || '{}'));

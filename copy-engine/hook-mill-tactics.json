@@ -1,0 +1,838 @@
+{
+  "meta": {
+    "name": "Hook Mill Tactic Library",
+    "version": "1.0.0",
+    "generated": "2026-11-29",
+    "source": "Motion. (2026). The 33 hook tactics that stop the scroll. https://motionapp.com/library/hooks/tactics/ (adapted from Hook Tactics Field Guide; definitions paraphrased, examples original)",
+    "frameworkNote": "Practitioner framework for creative planning, not a validated psychological scale or settled academic typology.",
+    "selectionRule": "Choose tactics by communication barrier, not personal preference. Each generated variant must use a different tactic."
+  },
+  "families": {
+    "identity_desire": "Identity & Desire",
+    "trust_evidence": "Trust & Evidence",
+    "disruption_curiosity": "Disruption & Curiosity",
+    "action_offer": "Action & Offer",
+    "comparison_reframing": "Comparison & Reframing",
+    "audience_recognition": "Audience Recognition",
+    "problem_solution": "Problem & Solution",
+    "scarcity_action": "Scarcity & Action",
+    "narrative_experience": "Narrative & Experience",
+    "risk_prevention": "Risk & Prevention"
+  },
+  "awarenessStages": {
+    "unaware": "Unaware",
+    "problem_aware": "Problem-aware",
+    "solution_aware": "Solution-aware",
+    "product_aware": "Product-aware",
+    "most_aware": "Most aware"
+  },
+  "evidenceTypes": {
+    "statistic": "A real number with source and date",
+    "testimonial": "Real reviews, ratings, or adoption counts",
+    "credential": "A real, relevant expert or institutional endorsement",
+    "deadline": "A real, current deadline or time limit",
+    "price": "Actual price and a legitimate comparison price",
+    "offer": "Real deal terms (discount, bundle, eligibility)",
+    "guarantee": "A real trial, return, or guarantee policy",
+    "access_limit": "A real cap or eligibility rule on access",
+    "substantiation": "Evidence in the caption that supports a strong claim",
+    "admission": "A true limitation or mistake the brand acknowledges"
+  },
+  "barriers": [
+    {
+      "id": "attention",
+      "label": "The audience does not notice or care yet",
+      "strategicJob": "Earn relevance before explanation.",
+      "candidates": [
+        "curiosity",
+        "relatability",
+        "question",
+        "storytelling",
+        "shocking_statement"
+      ]
+    },
+    {
+      "id": "recognition",
+      "label": "The audience does not recognize itself",
+      "strategicJob": "Enable immediate self-identification.",
+      "candidates": [
+        "demographic_callout",
+        "direct_address",
+        "if_then",
+        "challenge"
+      ]
+    },
+    {
+      "id": "understanding",
+      "label": "The audience misunderstands the problem",
+      "strategicJob": "Reframe or clarify the causal mechanism.",
+      "candidates": [
+        "explainer",
+        "myth_busting",
+        "contrarian",
+        "contrast",
+        "how_to"
+      ]
+    },
+    {
+      "id": "trust",
+      "label": "The audience doubts the claim or source",
+      "strategicJob": "Reduce uncertainty with relevant evidence.",
+      "candidates": [
+        "authority",
+        "statistic",
+        "social_proof",
+        "confession",
+        "reasons_why"
+      ]
+    },
+    {
+      "id": "risk",
+      "label": "The audience fears making the wrong choice",
+      "strategicJob": "Reduce downside or clarify consequences.",
+      "candidates": [
+        "risk_reversal",
+        "warning",
+        "contrast",
+        "price_anchor"
+      ]
+    },
+    {
+      "id": "inertia",
+      "label": "The audience agrees but delays action",
+      "strategicJob": "Make the action and timing explicit.",
+      "candidates": [
+        "urgency",
+        "fomo",
+        "cta_first",
+        "offer_only",
+        "exclusivity"
+      ]
+    },
+    {
+      "id": "meaning",
+      "label": "The audience seeks identity or meaning",
+      "strategicJob": "Connect action to identity, values, or future self.",
+      "candidates": [
+        "aspirational",
+        "belief",
+        "challenge",
+        "storytelling"
+      ]
+    }
+  ],
+  "guardrails": [
+    "Offer a tactic only if every item in its requiresEvidence is checked in the student brief.",
+    "Never invent numbers, testimonials, credentials, prices, or deadlines.",
+    "Every number, date, or quoted claim in a hook must appear in the caption or brief; otherwise mark it unsupported.",
+    "Flag any hook whose promise the caption does not deliver (payoff check).",
+    "Always show riskNote for tactics where flagAlways is true.",
+    "Attention is an intermediate outcome; evaluate comprehension, credibility, and action separately."
+  ],
+  "tactics": [
+    {
+      "id": "aspirational",
+      "number": 1,
+      "name": "Aspirational",
+      "family": "identity_desire",
+      "function": "Frames the person, lifestyle, or status the audience wants to become.",
+      "bestFit": "Lifestyle, beauty, fitness, and status categories.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware"
+      ],
+      "trigger": "Aspiration / desire",
+      "constructionPrinciple": "Show the desired future self, then connect the product to progress.",
+      "example": "Picture your Monday when the campaign calendar finally runs itself.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "Keep the future self realistic; do not promise outcomes the product cannot deliver.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/aspirational"
+    },
+    {
+      "id": "authority",
+      "number": 2,
+      "name": "Authority",
+      "family": "trust_evidence",
+      "function": "Leads with expertise, credentials, certification, or institutional endorsement.",
+      "bestFit": "Skeptical audiences; health, wellness, skincare, finance, and other high-risk choices.",
+      "awarenessStages": [
+        "solution_aware",
+        "product_aware"
+      ],
+      "trigger": "Credibility",
+      "constructionPrinciple": "Name a relevant credential and immediately connect it to a verifiable claim.",
+      "example": "Developed with registered dietitians for realistic weekday nutrition.",
+      "requiresEvidence": [
+        "credential"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "Credential must be real, relevant, and stated in the brief.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/authority"
+    },
+    {
+      "id": "belief",
+      "number": 3,
+      "name": "Belief",
+      "family": "identity_desire",
+      "function": "States the brand's mission, values, or point of view.",
+      "bestFit": "Brand building, mission-driven products, and values-aligned audiences.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware"
+      ],
+      "trigger": "Values alignment / aspiration",
+      "constructionPrinciple": "Take a specific stand that can be demonstrated through organizational conduct.",
+      "example": "We believe accessibility should be built in, not added later.",
+      "requiresEvidence": [],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "A stated value the brand cannot demonstrate reads as performative.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/belief"
+    },
+    {
+      "id": "bold_claim",
+      "number": 4,
+      "name": "Bold Claim",
+      "family": "disruption_curiosity",
+      "function": "Makes a strong, definitive promise or stakes out an unusually confident position.",
+      "bestFit": "Crowded categories where moderate claims disappear.",
+      "awarenessStages": [
+        "solution_aware",
+        "product_aware"
+      ],
+      "trigger": "Pattern interrupt / stakes",
+      "constructionPrinciple": "Use a consequential claim, then supply evidence quickly.",
+      "example": "The last content brief your team will need to rewrite.",
+      "requiresEvidence": [
+        "substantiation"
+      ],
+      "riskLevel": "high",
+      "flagAlways": false,
+      "riskNote": "The caption must supply evidence for the claim right after the hook.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/bold-claim"
+    },
+    {
+      "id": "cta_first",
+      "number": 5,
+      "name": "Call to Action First",
+      "family": "action_offer",
+      "function": "Begins with the requested transactional action rather than building toward it.",
+      "bestFit": "Most-aware audiences, retargeting, sales, and offer-led campaigns.",
+      "awarenessStages": [
+        "most_aware"
+      ],
+      "trigger": "Urgency / action",
+      "constructionPrinciple": "Open with the verb and make the benefit or offer immediately visible.",
+      "example": "Reserve your seat before Friday.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "Any deadline or offer mentioned must be real and stated in the brief.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/call-to-action-first"
+    },
+    {
+      "id": "challenge",
+      "number": 6,
+      "name": "Challenge",
+      "family": "identity_desire",
+      "function": "Invites the audience to test, attempt, prove, or outperform something.",
+      "bestFit": "Competitive or achievement-oriented audiences; fitness, gaming, and performance.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware"
+      ],
+      "trigger": "Identity callout / pattern interrupt",
+      "constructionPrinciple": "Set a credible test with a visible standard of success.",
+      "example": "Can you cut your screen time by one hour today?",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "The test should be safe and achievable.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/challenge"
+    },
+    {
+      "id": "confession",
+      "number": 7,
+      "name": "Confession",
+      "family": "trust_evidence",
+      "function": "Uses a candid admission to build credibility through vulnerability.",
+      "bestFit": "Trust repair, skeptical audiences, or highly polished corporate categories.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware",
+        "product_aware"
+      ],
+      "trigger": "Credibility / pattern interrupt",
+      "constructionPrinciple": "Admit a real limitation or mistake and show what changed.",
+      "example": "We made onboarding too complicated. Here is what we fixed.",
+      "requiresEvidence": [
+        "admission"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "The admission must be true; an invented confession is manipulation.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/confession"
+    },
+    {
+      "id": "contrast",
+      "number": 8,
+      "name": "Contrast",
+      "family": "comparison_reframing",
+      "function": "Juxtaposes two products, costs, outcomes, or identities to reveal a meaningful difference.",
+      "bestFit": "Price-sensitive audiences, upgrades, and competitive switching.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware",
+        "product_aware"
+      ],
+      "trigger": "Pattern interrupt / pain agitation",
+      "constructionPrinciple": "Compare on one decision-relevant dimension; avoid false equivalence.",
+      "example": "Ten tabs to plan one post, or one shared workspace.",
+      "requiresEvidence": [],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "Compare on one fair dimension; avoid false equivalence.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/contrast"
+    },
+    {
+      "id": "contrarian",
+      "number": 9,
+      "name": "Contrarian",
+      "family": "disruption_curiosity",
+      "function": "Challenges conventional wisdom, expected advice, or category logic.",
+      "bestFit": "Educated, skeptical, or sophisticated audiences in advice-saturated categories.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware"
+      ],
+      "trigger": "Pattern interrupt / myth challenge",
+      "constructionPrinciple": "Reject a familiar rule, then explain the conditions under which it fails.",
+      "example": "Posting more is not a social strategy.",
+      "requiresEvidence": [],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "The caption must explain when the familiar rule fails.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/contrarian"
+    },
+    {
+      "id": "curiosity",
+      "number": 10,
+      "name": "Curiosity",
+      "family": "disruption_curiosity",
+      "function": "Creates an open loop by withholding enough information to motivate continued attention.",
+      "bestFit": "Top-of-funnel and content-led messages across awareness stages.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware",
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Curiosity gap",
+      "constructionPrinciple": "Reveal the stakes but delay one essential piece of the explanation.",
+      "example": "The smallest change produced the largest lift.",
+      "requiresEvidence": [],
+      "riskLevel": "high",
+      "flagAlways": true,
+      "riskNote": "The caption must close the loop; a weak payoff degrades trust.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/curiosity"
+    },
+    {
+      "id": "demographic_callout",
+      "number": 11,
+      "name": "Demographic Callout",
+      "family": "audience_recognition",
+      "function": "Names a specific audience segment so relevant viewers immediately self-identify.",
+      "bestFit": "Niche products, precise segmentation, and relevance over broad reach.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware",
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Identity callout",
+      "constructionPrinciple": "Use a meaningful identity or situation, not a stereotype.",
+      "example": "New faculty teaching their first large lecture: start here.",
+      "requiresEvidence": [],
+      "riskLevel": "medium",
+      "flagAlways": true,
+      "riskNote": "Name a situation, not a stereotype; avoid implying exclusion.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/demographic-callout"
+    },
+    {
+      "id": "direct_address",
+      "number": 12,
+      "name": "Direct Address",
+      "family": "audience_recognition",
+      "function": "Speaks directly to the viewer using second-person language.",
+      "bestFit": "Any awareness stage when immediacy and personal relevance matter.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware",
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Identity / relevance",
+      "constructionPrinciple": "Name the audience's situation with 'you' and a concrete consequence.",
+      "example": "You do not need another dashboard. You need one decision.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/direct-address"
+    },
+    {
+      "id": "directive",
+      "number": 13,
+      "name": "Directive",
+      "family": "problem_solution",
+      "function": "Tells the audience to adopt, stop, or change a behavior or mindset.",
+      "bestFit": "Problem-aware and solution-aware audiences ready for guidance.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware"
+      ],
+      "trigger": "Agency / pain avoidance",
+      "constructionPrinciple": "Use a clear imperative and explain why the action matters.",
+      "example": "Stop measuring reach without measuring response.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "The caption must explain why the action matters.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/directive"
+    },
+    {
+      "id": "exclusivity",
+      "number": 14,
+      "name": "Exclusivity",
+      "family": "scarcity_action",
+      "function": "Frames access as limited, selective, premium, or invitation-only.",
+      "bestFit": "Premium, luxury, membership, and invite-only products.",
+      "awarenessStages": [
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Scarcity / status",
+      "constructionPrinciple": "Specify who qualifies or what access includes; avoid manufactured scarcity.",
+      "example": "A private workshop for the first 20 program directors.",
+      "requiresEvidence": [
+        "access_limit"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "The access limit must be real and stated in the brief.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/exclusivity"
+    },
+    {
+      "id": "explainer",
+      "number": 15,
+      "name": "Explainer",
+      "family": "problem_solution",
+      "function": "Clarifies how something works or identifies the mechanism behind a problem.",
+      "bestFit": "Problem-aware audiences who do not yet understand the cause.",
+      "awarenessStages": [
+        "problem_aware"
+      ],
+      "trigger": "Clarity / curiosity",
+      "constructionPrinciple": "Name the mechanism in plain language and connect cause to consequence.",
+      "example": "Why your best-performing post may still be weakening the brand.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/explainer"
+    },
+    {
+      "id": "fomo",
+      "number": 16,
+      "name": "FOMO",
+      "family": "scarcity_action",
+      "function": "Highlights what the audience may miss if they do not act.",
+      "bestFit": "Product-aware audiences considering a timely opportunity.",
+      "awarenessStages": [
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Loss aversion / social proof",
+      "constructionPrinciple": "Make the opportunity cost concrete and time-bound without exaggeration.",
+      "example": "Applications close tonight; the next cohort opens in January.",
+      "requiresEvidence": [
+        "deadline"
+      ],
+      "riskLevel": "high",
+      "flagAlways": true,
+      "riskNote": "Deadline must be real; do not exaggerate what is missed.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/fomo"
+    },
+    {
+      "id": "how_to",
+      "number": 17,
+      "name": "How To",
+      "family": "problem_solution",
+      "function": "Promises a practical method for achieving a desired outcome.",
+      "bestFit": "Problem-aware and solution-aware audiences actively seeking help.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware"
+      ],
+      "trigger": "Utility / self-efficacy",
+      "constructionPrinciple": "State the outcome, constraints, and number or sequence of steps.",
+      "example": "How to turn one interview into a week of credible content.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "The caption must actually deliver the method.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/how-to"
+    },
+    {
+      "id": "if_then",
+      "number": 18,
+      "name": "If-Then",
+      "family": "audience_recognition",
+      "function": "Links a recognizable condition to a relevant consequence, recommendation, or solution.",
+      "bestFit": "Segments defined by a clear situation, behavior, or need.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware"
+      ],
+      "trigger": "Self-identification / relevance",
+      "constructionPrinciple": "Use a diagnostic condition the audience can assess immediately.",
+      "example": "If approval takes longer than creation, fix the workflow first.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/if-then"
+    },
+    {
+      "id": "listicle",
+      "number": 19,
+      "name": "Listicle",
+      "family": "problem_solution",
+      "function": "Packages information as a numbered, scannable set.",
+      "bestFit": "Educational top-of-funnel and content-heavy campaigns.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware"
+      ],
+      "trigger": "Specificity / cognitive ease",
+      "constructionPrinciple": "Promise a bounded set whose items are genuinely distinct.",
+      "example": "Five signs your campaign objective is not measurable.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "The caption must contain the promised number of distinct items.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/listicle"
+    },
+    {
+      "id": "myth_busting",
+      "number": 20,
+      "name": "Myth Busting",
+      "family": "comparison_reframing",
+      "function": "Names and corrects a widely held misconception.",
+      "bestFit": "Sophisticated or educated audiences in misconception-heavy categories.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware"
+      ],
+      "trigger": "Contrarian / knowledge gap",
+      "constructionPrinciple": "State the myth accurately, replace it with a more precise claim, and show evidence.",
+      "example": "Myth: engagement automatically means relationship quality.",
+      "requiresEvidence": [
+        "substantiation"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "State the myth fairly and support the correction with evidence.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/myth-busting"
+    },
+    {
+      "id": "offer_only",
+      "number": 21,
+      "name": "Offer Only",
+      "family": "action_offer",
+      "function": "Presents the deal with minimal context, narrative, or persuasion.",
+      "bestFit": "Most-aware audiences already familiar with the product.",
+      "awarenessStages": [
+        "most_aware"
+      ],
+      "trigger": "Value / urgency",
+      "constructionPrinciple": "Make price, benefit, eligibility, and deadline instantly legible.",
+      "example": "Two workshops for the price of one, through August 31.",
+      "requiresEvidence": [
+        "offer"
+      ],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "Offer terms must match the brief exactly.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/offer-only"
+    },
+    {
+      "id": "price_anchor",
+      "number": 22,
+      "name": "Price Anchor",
+      "family": "comparison_reframing",
+      "function": "Establishes a reference price so the current price or value appears in context.",
+      "bestFit": "Mid- and high-ticket offers that require value justification.",
+      "awarenessStages": [
+        "solution_aware",
+        "product_aware"
+      ],
+      "trigger": "Anchoring / contrast",
+      "constructionPrinciple": "Use a legitimate comparison basis and disclose the full cost.",
+      "example": "A semester of training for less than one conference trip.",
+      "requiresEvidence": [
+        "price"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "Comparison basis must be legitimate; disclose the full cost.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/price-anchor"
+    },
+    {
+      "id": "question",
+      "number": 23,
+      "name": "Question",
+      "family": "disruption_curiosity",
+      "function": "Opens with a question that invites self-assessment, prediction, or reflection.",
+      "bestFit": "Any stage, depending on whether the question diagnoses, intrigues, or confirms.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware",
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Curiosity / self-relevance",
+      "constructionPrinciple": "Ask a question whose answer matters to the audience and the message.",
+      "example": "What would your team stop doing if attention were the true KPI?",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "Avoid yes/no questions the audience can dismiss instantly.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/question"
+    },
+    {
+      "id": "reasons_why",
+      "number": 24,
+      "name": "Reasons Why",
+      "family": "trust_evidence",
+      "function": "Offers a structured set of arguments supporting a choice or claim.",
+      "bestFit": "Solution-aware and product-aware audiences seeking rational justification.",
+      "awarenessStages": [
+        "solution_aware",
+        "product_aware"
+      ],
+      "trigger": "Specificity / reason giving",
+      "constructionPrinciple": "Use independent reasons tied to audience decision criteria.",
+      "example": "Three reasons this workflow survives staff turnover.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "The caption must contain the promised reasons.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/reasons-why"
+    },
+    {
+      "id": "relatability",
+      "number": 25,
+      "name": "Relatability",
+      "family": "audience_recognition",
+      "function": "Mirrors a familiar experience so the audience feels recognized.",
+      "bestFit": "Unaware and problem-aware audiences; everyday frustrations and routines.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware"
+      ],
+      "trigger": "Identification / empathy",
+      "constructionPrinciple": "Represent the experience precisely and respectfully before offering a solution.",
+      "example": "When the meeting ends and nobody knows who owns the next step.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": true,
+      "riskNote": "Represent the experience respectfully; do not mock or stereotype.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/relatability"
+    },
+    {
+      "id": "reverse_psychology",
+      "number": 26,
+      "name": "Reverse Psychology",
+      "family": "disruption_curiosity",
+      "function": "Uses resistance, prohibition, or an unexpected refusal to provoke reconsideration.",
+      "bestFit": "Ad-fatigued audiences likely to ignore direct persuasion.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware"
+      ],
+      "trigger": "Reactance / pattern interrupt",
+      "constructionPrinciple": "Use sparingly; the reversal must lead to a truthful, relevant point.",
+      "example": "Do not download this guide if your briefs already produce one clear idea.",
+      "requiresEvidence": [],
+      "riskLevel": "high",
+      "flagAlways": true,
+      "riskNote": "Use sparingly; the reversal must lead to a truthful point.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/reverse-psychology"
+    },
+    {
+      "id": "risk_reversal",
+      "number": 27,
+      "name": "Risk Reversal",
+      "family": "trust_evidence",
+      "function": "Reduces perceived downside through guarantees, trials, returns, or other protections.",
+      "bestFit": "Product-aware audiences whose main barrier is hesitation.",
+      "awarenessStages": [
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Uncertainty reduction",
+      "constructionPrinciple": "Name the risk, the protection, and any conditions plainly.",
+      "example": "Try the platform for 30 days; cancel without a setup fee.",
+      "requiresEvidence": [
+        "guarantee"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "State the protection and its conditions exactly as in the brief.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/risk-reversal"
+    },
+    {
+      "id": "shocking_statement",
+      "number": 28,
+      "name": "Shocking Statement",
+      "family": "disruption_curiosity",
+      "function": "Opens with a surprising or emotionally jarring statement.",
+      "bestFit": "Any stage when surprise is relevant and can be substantiated.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware",
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Pattern interrupt / stakes",
+      "constructionPrinciple": "Use surprise to reveal significance, not merely to provoke.",
+      "example": "Most campaign reports cannot answer the decision they were built for.",
+      "requiresEvidence": [
+        "substantiation"
+      ],
+      "riskLevel": "high",
+      "flagAlways": true,
+      "riskNote": "Surprise must be substantiated and relevant, not provocation for its own sake.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/shocking-statement"
+    },
+    {
+      "id": "social_proof",
+      "number": 29,
+      "name": "Social Proof",
+      "family": "trust_evidence",
+      "function": "Uses other people's adoption, experience, or approval as evidence.",
+      "bestFit": "Product-aware audiences who need reassurance.",
+      "awarenessStages": [
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Consensus / credibility",
+      "constructionPrinciple": "Use relevant, verifiable proof: testimonials, adoption, ratings, or peer behavior.",
+      "example": "Used by 240 nonprofit communication teams this year.",
+      "requiresEvidence": [
+        "testimonial"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "Proof must be real and verifiable; never invent reviews or counts.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/social-proof"
+    },
+    {
+      "id": "statistic",
+      "number": 30,
+      "name": "Statistic",
+      "family": "trust_evidence",
+      "function": "Leads with a quantitative fact to establish scale, pattern, or credibility.",
+      "bestFit": "Skeptical or analytical audiences.",
+      "awarenessStages": [
+        "problem_aware",
+        "solution_aware",
+        "product_aware"
+      ],
+      "trigger": "Specificity / authority",
+      "constructionPrinciple": "Provide context, source, denominator, date, and interpretation.",
+      "example": "Seven in ten participants completed the workflow without instructor help.",
+      "requiresEvidence": [
+        "statistic"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "Number must come from the brief, with source and context.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/statistic"
+    },
+    {
+      "id": "storytelling",
+      "number": 31,
+      "name": "Storytelling",
+      "family": "narrative_experience",
+      "function": "Begins a sequence involving a character, tension, change, or outcome.",
+      "bestFit": "Any awareness stage; especially when meaning and identification matter.",
+      "awarenessStages": [
+        "unaware",
+        "problem_aware",
+        "solution_aware",
+        "product_aware",
+        "most_aware"
+      ],
+      "trigger": "Narrative transportation / curiosity",
+      "constructionPrinciple": "Open at a consequential moment and preserve a clear causal arc.",
+      "example": "On Monday, the launch plan looked complete. By Tuesday, the audience had changed.",
+      "requiresEvidence": [],
+      "riskLevel": "low",
+      "flagAlways": false,
+      "riskNote": "Open at the moment of tension; the caption must resolve the arc.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/storytelling"
+    },
+    {
+      "id": "urgency",
+      "number": 32,
+      "name": "Urgency",
+      "family": "scarcity_action",
+      "function": "Makes delay consequential through a real deadline or rapidly changing condition.",
+      "bestFit": "Most-aware audiences near action.",
+      "awarenessStages": [
+        "most_aware"
+      ],
+      "trigger": "Time pressure / loss aversion",
+      "constructionPrinciple": "State the deadline and consequence accurately; do not fabricate pressure.",
+      "example": "Registration closes at 5 p.m. Friday.",
+      "requiresEvidence": [
+        "deadline"
+      ],
+      "riskLevel": "medium",
+      "flagAlways": false,
+      "riskNote": "Deadline must be real, current, and stated in the brief.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/urgency"
+    },
+    {
+      "id": "warning",
+      "number": 33,
+      "name": "Warning",
+      "family": "risk_prevention",
+      "function": "Alerts the audience to an impending mistake, threat, or preventable loss.",
+      "bestFit": "Problem-aware audiences approaching a consequential decision.",
+      "awarenessStages": [
+        "problem_aware"
+      ],
+      "trigger": "Threat / pain avoidance",
+      "constructionPrinciple": "Specify the risk, who is vulnerable, and the protective action.",
+      "example": "Before you publish AI-generated copy, verify these three claims.",
+      "requiresEvidence": [],
+      "riskLevel": "high",
+      "flagAlways": true,
+      "riskNote": "Do not exaggerate the threat; always give the protective action.",
+      "sourceUrl": "https://motionapp.com/library/hooks/tactics/warning"
+    }
+  ]
+}

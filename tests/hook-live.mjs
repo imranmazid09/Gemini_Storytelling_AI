@@ -1,6 +1,7 @@
 // Opt-in real-provider comparison using fictional source stories. Consumes API usage.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { storyHookTactics } from '../shared/hook-tactics.mjs';
 import { copyIssues } from '../shared/copy.mjs';
 import { presentationIssues } from '../shared/creative.mjs';
 const origin = process.env.STORYLAB_URL;
@@ -19,8 +20,10 @@ for (const example of cases) {
   const response = await fetch(origin + '/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'content', payload }), signal: AbortSignal.timeout(35000) });
   const output = await response.json();
   assert(response.ok, `${example.id}: ${output.error}`);
-  assert.equal(output.copyEngineVersion, '2.5.0');
+  assert.equal(output.copyEngineVersion, '2.6.0');
   assert.equal(output.captionVariants.length, 3);
+  assert.equal(new Set(output.captionVariants.map(v => v.hookTacticId)).size, 3);
+  assert(output.captionVariants.every(v => storyHookTactics.some(t => t.id === v.hookTacticId) && v.hookReason));
   for (const variant of output.captionVariants) {
     const opening = variant.primaryText.trim().split('\n')[0];
     assert(opening && opening.length <= 80);

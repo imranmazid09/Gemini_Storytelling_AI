@@ -219,3 +219,9 @@ Every caption treatment opens with an earned hook, develops a visible source-sup
 Run `STORYLAB_URL=<deployment> node tests/hook-live.mjs` for opt-in real-provider comparisons across a deadline dilemma, a quiet everyday shift and nonprofit volunteer doubt. The test checks facts and format; inspect its saved output for creative quality.
 
 Step 3 uses Gemini Flash for content drafting and its editorial review, with LOW thinking; other text actions retain the latency-oriented Flash-Lite default. `GEMINI_CONTENT_MODEL` overrides the content-specific default. Preview timing and source fidelity should be checked before changing these models.
+
+### Hook Mill library (copy engine 2.6)
+
+`copy-engine/hook-mill-tactics.json` preserves the user-supplied 33-tactic library, its attribution, definitions and cautions. Step 3 uses its barrier-first selection logic: infer the audience's communication barrier, select three different story-compatible tactics, write full hook-to-payoff captions, and review the actual openings and payoffs. The option cards show each tactic and the AI's brief explanation; canonical cautions appear for tactics marked `flagAlways`. These are practitioner creative-planning categories, not validated psychological scales or performance guarantees.
+
+The current story-first workflow offers 15 evidence-free, narrative-compatible tactics. Evidence-dependent tactics remain unavailable because the current brief has no explicit evidence-approval checklist. Offer/listicle/method-first formats are retained in the full library but not used to replace Step 3's narrative task. No additional student selection or verification step is required. Existing saved captions and optional review remain supported. Run `node tests/hook-tactics.mjs` and `node tests/studio-review.mjs` for focused checks; `tests/hook-live.mjs` checks three distinct declared tactics in real-provider comparisons.
