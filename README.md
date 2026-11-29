@@ -210,3 +210,9 @@ Set `STORYLAB_EXTENDED=1` to include a deliberately weak source and a timed vide
 ### Optional Instagram review
 
 Instagram Content Studio review notes are advisory. Students may keep their selected caption and image unchanged and approve a complete post without editing or completing human verification. After selection, aggregate all-pairing warnings are replaced with checks of the active draft; general editorial guidance remains available in a collapsed Optional review notes panel. Required content fields, explicit selections and post/scene images still define a complete deliverable.
+
+### Hook-first captions (copy engine 2.5)
+
+Every caption treatment opens with an earned hook, develops a visible source-supported obstacle or choice, and gives the turn its own beat before required details and one final CTA. Craft examples distinguish a bland urgency summary from a recognizable dilemma. Image concepts make the approved challenge or decision visible through action and composition. Stronger pacing never authorizes invented quantities, timelines, dialogue, crowds or product effects. Review remains optional.
+
+Run `STORYLAB_URL=<deployment> node tests/hook-live.mjs` for opt-in real-provider comparisons across a deadline dilemma, a quiet everyday shift and nonprofit volunteer doubt. The test checks facts and format; inspect its saved output for creative quality.
