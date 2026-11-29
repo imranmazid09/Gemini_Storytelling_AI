@@ -8,7 +8,7 @@ import { BRIEF_FIELDS, missingBrief, missingContent } from "../../shared/brief.m
 import { removeDuplicateSections } from "../../shared/response.mjs";
 import { hash, token, records, validSession } from "../lib/records.mts";
 import { aiFailure } from '../lib/ai-errors.mjs';
-import { hookTacticPrompt, normalizeHookTactics, hookTacticIssues, hookPlanPrompt, validateHookPlan, defaultHookPlan } from '../../shared/hook-tactics.mjs';
+import { hookTacticPrompt, normalizeHookTactics, hookTacticIssues, hookPlanPrompt, validateHookPlan, defaultHookPlan, captionResponseSchema } from '../../shared/hook-tactics.mjs';
 import { retryTransient } from '../lib/ai-retry.mjs';
 
 type Action = "brief" | "feedback" | "content" | "production" | "image";
@@ -284,7 +284,7 @@ export default async function coach(req: Request, context: Context) {
         result = await generateContent({
           model,
           contents: prompt + (attempt ? `\nRepair these failed checks without inventing facts: ${repairIssues.join(" ") || "Return complete, clean JSON with no duplicate blocks."}. Correct only failed checks and preserve the rest. Previous draft: ${previousDraft}` : ""),
-          config: { systemInstruction, temperature: attempt ? copyEngine.temperatures.repair : body.action === "content" ? copyEngine.temperatures.content : body.action === "feedback" ? 0.2 : 0.6, responseMimeType: "application/json", ...(contentSignal ? { abortSignal: contentSignal } : {}), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: ['feedback', 'content'].includes(body.action) ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL } } : {}) },
+          config: { systemInstruction, temperature: attempt ? copyEngine.temperatures.repair : body.action === "content" ? copyEngine.temperatures.content : body.action === "feedback" ? 0.2 : 0.6, responseMimeType: "application/json", ...(body.action === "content" ? { responseJsonSchema: captionResponseSchema(payload, hookPlan) } : {}), ...(contentSignal ? { abortSignal: contentSignal } : {}), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: body.action === 'feedback' ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL } } : {}) },
         });
       } catch (error) {
         if (!bestCopy) throw error;

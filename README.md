@@ -153,8 +153,8 @@ backoff and jitter, within one shared 27-second server deadline for each AI requ
 SDK retryOptions are left unset: the installed SDK then preserves HTTP status codes without its own retry wrapper.
 The actual-SDK regression test covers overload recovery and permanent-error handling. Authentication, permission, billing, validation,
 safety and usage-limit errors are not automatically retried. Run `npm run test:ai-retry` for the focused tests.
-Gemini 3 brief and production requests use MINIMAL thinking for interactive latency; content drafting, story coaching and the
-separate editorial review use LOW. Story, alignment and responsibility instructions are unchanged.
+Gemini 3 brief and production requests use MINIMAL thinking for interactive latency; story coaching and the
+separate editorial review use LOW. Content tactic planning and structured drafting use MINIMAL, with Flash writing the caption and LOW reasoning retained for editorial review. Story, alignment and responsibility instructions are unchanged.
 Version 2.3 passes the student's selected framework into generation and editorial review. An internal
 creative guide selects the focal experience, pressure, pivotal moment and demonstrated change;
 it is not extra student work or a generated student rationale. Captions omit nonessential background,
@@ -225,3 +225,5 @@ Step 3 uses Gemini Flash for content drafting and its editorial review, with LOW
 `copy-engine/hook-mill-tactics.json` preserves the user-supplied 33-tactic library, its attribution, definitions and cautions. Step 3 uses its barrier-first selection logic: infer the audience's communication barrier, select three different story-compatible tactics, write full hook-to-payoff captions, and review the actual openings and payoffs. The option cards show each tactic and the AI's brief explanation; canonical cautions appear for tactics marked `flagAlways`. These are practitioner creative-planning categories, not validated psychological scales or performance guarantees.
 
 The current story-first workflow offers 15 evidence-free, narrative-compatible tactics. Evidence-dependent tactics remain unavailable because the current brief has no explicit evidence-approval checklist. Offer/listicle/method-first formats are retained in the full library but not used to replace Step 3's narrative task. No additional student selection or verification step is required. Existing saved captions and optional review remain supported. Run `node tests/hook-tactics.mjs` and `node tests/studio-review.mjs` for focused checks; `tests/hook-live.mjs` checks three distinct declared tactics in real-provider comparisons.
+
+Tactic planning is a separate lightweight pass, bounded to 3.5 seconds inside the shared request deadline. The writer receives only the three chosen constructions; a default story-first set preserves recovery if planning is unavailable. Structured output requires complete frames, three caption treatments with eligible tactic IDs and explanations, and two post concepts. This reduces incomplete-response repairs without adding a student-facing step.

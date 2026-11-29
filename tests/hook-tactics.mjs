@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { storyHookTactics, normalizeHookTactics, hookTacticIssues, hookTacticPrompt, validateHookPlan, defaultHookPlan } from '../shared/hook-tactics.mjs';
+import { storyHookTactics, normalizeHookTactics, hookTacticIssues, hookTacticPrompt, validateHookPlan, defaultHookPlan, captionResponseSchema } from '../shared/hook-tactics.mjs';
 const library = JSON.parse(await fs.readFile('copy-engine/hook-mill-tactics.json', 'utf8'));
 assert.equal(library.tactics.length, 33);
 assert.equal(new Set(library.tactics.map(t => t.id)).size, 33);
@@ -25,3 +25,11 @@ assert(validateHookPlan(defaultHookPlan));
 assert(!validateHookPlan({ barrierId: 'attention', tacticIds: ['question', 'question', 'contrast'] }));
 assert(!validateHookPlan({ barrierId: 'attention', tacticIds: ['question', 'statistic', 'contrast'] }));
 assert(!validateHookPlan({ barrierId: 'invented-barrier', tacticIds: defaultHookPlan.tacticIds }));
+
+const postSchema = captionResponseSchema({ deliverable: 'Instagram Image Post', requireChoices: true });
+assert(postSchema.required.includes('captionVariants'));
+assert(postSchema.required.includes('imageConcepts'));
+assert.deepEqual(postSchema.properties.captionVariants.items.properties.hookTacticId.enum, defaultHookPlan.tacticIds);
+assert(postSchema.properties.frames.items.required.includes('copy'));
+assert.equal(postSchema.properties.frames.minItems, 1);
+assert.equal(captionResponseSchema({ deliverable: 'Instagram Video Storyboard', sceneCount: 4 }).properties.frames.minItems, 4);

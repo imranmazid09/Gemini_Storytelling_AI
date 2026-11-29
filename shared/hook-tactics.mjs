@@ -49,3 +49,21 @@ export function hookTacticIssues(result) {
   }
   return issues;
 }
+
+export function captionResponseSchema(payload, plan = defaultHookPlan) {
+  const text = { type: 'string', description: 'Non-empty text.' };
+  const strings = keys => Object.fromEntries(keys.map(key => [key, text]));
+  const frameKeys = ['title', 'copy', 'visual', 'time', 'audio', 'altText'];
+  const frameCount = payload.deliverable === 'Instagram Video Storyboard' ? Number(payload.sceneCount || 4) : 1;
+  const properties = { ...strings(['primaryText', 'headline', 'cta', 'visualDirection', 'altText', 'ethicalCheck']), frames: { type: 'array', minItems: frameCount, maxItems: frameCount, items: { type: 'object', properties: { ...strings(frameKeys), onScreen: { type: 'string' } }, required: [...frameKeys, 'onScreen'] } } };
+  const required = Object.keys(properties);
+  if (payload.requireChoices) {
+    properties.captionVariants = { type: 'array', minItems: 3, maxItems: 3, items: { type: 'object', properties: { ...strings(['label', 'primaryText', 'hookReason']), hookTacticId: { type: 'string', enum: (validateHookPlan(plan) ? plan : defaultHookPlan).tacticIds } }, required: ['label', 'primaryText', 'hookReason', 'hookTacticId'] } };
+    required.push('captionVariants');
+    if (payload.deliverable === 'Instagram Image Post') {
+      properties.imageConcepts = { type: 'array', minItems: 2, maxItems: 2, items: { type: 'object', properties: { ...strings(['label', 'visual', 'altText']), onScreen: { type: 'string' } }, required: ['label', 'visual', 'altText', 'onScreen'] } };
+      required.push('imageConcepts');
+    }
+  }
+  return { type: 'object', properties, required };
+}
