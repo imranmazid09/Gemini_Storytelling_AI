@@ -80,7 +80,7 @@ export async function submissionZip(project, media, learningHtml) {
   const files = {
     'instructor-learning-record.html': strToU8(learningHtml),
     'caption-and-production-script.txt': strToU8(outputText(project)),
-    'READ-ME.txt': strToU8('StoryLab Pro classroom submission\nOpen instructor-learning-record.html to inspect the brief, story, revision history and verification status.\nCreative images are in images/. The image-post mockup is a simulated Instagram post, not published content. Video storyboards are production plans, not rendered videos.\n'),
+    'READ-ME.txt': strToU8('StoryLab Pro classroom submission\nOpen instructor-learning-record.html to inspect the brief, story, revision history and verification status.\nCreative images are in images/. The image-post mockup is a simulated Instagram post, not published content. Engagement counts and example comments are fictional preview details; the default commenter portrait is AI-generated. Video storyboards are production plans, not rendered videos.\n'),
   };
   for (let index = 0; index < project.content.frames.length; index++) {
     files[`images/${project.deliverable === 'video' ? 'scene' : 'post'}-${index + 1}.png`] = new Uint8Array(await (await renderAsset(project, media, index)).arrayBuffer());

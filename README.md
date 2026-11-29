@@ -229,3 +229,7 @@ The current story-first workflow offers 15 evidence-free, narrative-compatible t
 Tactic planning is a separate lightweight pass, bounded to 3.5 seconds inside the shared request deadline. The writer receives only the three chosen constructions; a default story-first set preserves recovery if planning is unavailable. Structured output requires complete frames, three caption treatments with eligible tactic IDs and explanations, and two post concepts. This reduces incomplete-response repairs without adding a student-facing step.
 
 The response records `hookPlanning.selectionSource` as AI-selected or fallback, alongside the barrier and selected tactic IDs. This makes the planning pass inspectable without claiming it represents student reasoning.
+
+### Instagram engagement preview
+
+Students can enable engagement counts, then independently select Like Counts, Comment Counts and Share Counts. The post displays compact numbers beside the corresponding icons, with no simulation suffix inside the post. Example comments are optional and independent of the count toggles, with an editable commenter username and a bundled AI-generated fictional adult portrait. Existing likes and comments are retained on reload. Mockup disclosure stays outside the post and in PNG/submission exports; the instructor learning record identifies these as preview-only values. `node tests/engagement.mjs` verifies visibility, numeric bounds, legacy saves, commenter rendering and disclosure.
