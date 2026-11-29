@@ -13,6 +13,10 @@ try {
   const html = renderToStaticMarkup(createElement(InstagramStudio, { project, media: { fixture: 'data:image/png;base64,fixture' }, loading: false }));
   assert(html.includes('Optional review notes (1)'));
   assert(!html.includes('>Headline<'), 'Image post has no headline field.');
+  assert(!html.includes('Make this story worth stopping for'));
+  const storyboard = renderToStaticMarkup(createElement(InstagramStudio, { project: { ...project, deliverable: 'video' }, media: { fixture: 'data:image/png;base64,fixture' }, loading: false }));
+  assert(!storyboard.includes('>Headline<'), 'Storyboard has no headline field.');
+  assert(!storyboard.includes('Make this story worth stopping for'));
   assert(html.includes('Editing and human verification are optional.'));
   assert(!html.includes('Needs a human edit before approval'));
   assert.match(html, /<button class="primary-button full">Approve and review submission/);
