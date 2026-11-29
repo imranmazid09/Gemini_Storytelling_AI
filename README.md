@@ -47,6 +47,7 @@ To test coaching locally, configure Netlify development environment variables fo
 ```txt
 GEMINI_API_KEY=your_server_side_gemini_api_key
 GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_CONTENT_MODEL=gemini-3.5-flash
 GEMINI_IMAGE_MODEL=gemini-3.1-flash-image
 ```
 
@@ -152,7 +153,7 @@ backoff and jitter, within one shared 27-second server deadline for each AI requ
 SDK retryOptions are left unset: the installed SDK then preserves HTTP status codes without its own retry wrapper.
 The actual-SDK regression test covers overload recovery and permanent-error handling. Authentication, permission, billing, validation,
 safety and usage-limit errors are not automatically retried. Run `npm run test:ai-retry` for the focused tests.
-Gemini 3 drafting requests use MINIMAL thinking for interactive latency; story coaching and the
+Gemini 3 brief and production requests use MINIMAL thinking for interactive latency; content drafting, story coaching and the
 separate editorial review use LOW. Story, alignment and responsibility instructions are unchanged.
 Version 2.3 passes the student's selected framework into generation and editorial review. An internal
 creative guide selects the focal experience, pressure, pivotal moment and demonstrated change;
@@ -210,3 +211,11 @@ Set `STORYLAB_EXTENDED=1` to include a deliberately weak source and a timed vide
 ### Optional Instagram review
 
 Instagram Content Studio review notes are advisory. Students may keep their selected caption and image unchanged and approve a complete post without editing or completing human verification. After selection, aggregate all-pairing warnings are replaced with checks of the active draft; general editorial guidance remains available in a collapsed Optional review notes panel. Required content fields, explicit selections and post/scene images still define a complete deliverable.
+
+### Hook-first captions (copy engine 2.5)
+
+Every caption treatment opens with an earned hook, develops a visible source-supported obstacle or choice, and gives the turn its own beat before required details and one final CTA. Craft examples distinguish a bland urgency summary from a recognizable dilemma. Image concepts make the approved challenge or decision visible through action and composition. Stronger pacing never authorizes invented quantities, timelines, dialogue, crowds or product effects. Review remains optional.
+
+Run `STORYLAB_URL=<deployment> node tests/hook-live.mjs` for opt-in real-provider comparisons across a deadline dilemma, a quiet everyday shift and nonprofit volunteer doubt. The test checks facts and format; inspect its saved output for creative quality.
+
+Step 3 uses Gemini Flash for content drafting and its editorial review, with LOW thinking; other text actions retain the latency-oriented Flash-Lite default. `GEMINI_CONTENT_MODEL` overrides the content-specific default. Preview timing and source fidelity should be checked before changing these models.

@@ -140,6 +140,7 @@ Return JSON exactly shaped as:
         systemInstruction: `${shared}
 ${copyEngine.systemPrompt}
 ${copyEngine.storyAdaptation}
+${copyEngine.hookContract}
 Selected framework: ${payload.storyFramework || 'not specified; infer only from the supplied beats'}.
 Framework guidance: ${copyEngine.frameworks[String(payload.storyFramework) as keyof typeof copyEngine.frameworks] || 'Honor the supplied structure without assuming a three-act template.'}
 Banned phrases: ${copyEngine.bannedPhrases.join(", ")}.
@@ -153,7 +154,7 @@ For Instagram Video Storyboard, return exactly the requested sceneCount. Every s
 When hashtags is false, do not add hashtags. When true, add a few relevant hashtags after the CTA on a separate line. Include emojis only when emojis is true. Never invent engagement statistics.`,
         prompt: `${copyTask(payload)}
 Create an editable social content draft.
-${payload.requireChoices ? `Also return captionVariants: exactly three objects {"label":"short treatment name","primaryText":"complete caption"}. Each must carry the SAME approved story, required facts and final CTA within the word limit, but use a meaningfully different opening, emphasis or narrative distance, not synonym swaps. Keep framework and tone. primaryText at top level must equal the first variant. Never invent student rationale or select an option for them.
+${payload.requireChoices ? `Also return captionVariants: exactly three objects {"label":"short treatment name","primaryText":"complete caption"}. Each must carry the SAME approved story, required facts and final CTA within the word limit, but each MUST begin with a hook and use a genuinely different hook strategy: a source-supported dilemma/question, a specific contrast, or an unresolved action/revealing detail. Adapt the strategies to the source rather than forcing all three. Vary emphasis or narrative distance, not synonym swaps. Keep framework and tone. primaryText at top level must equal the first variant. Never invent student rationale or select an option for them.
 ${payload.deliverable === 'Instagram Image Post' ? 'Also return imageConcepts: exactly two objects {"label":"short concept name","visual":"complete still-image direction","altText":"accessible description","onScreen":"optional overlay or empty string"}. Show different story-grounded actions, viewpoints or compositions, not unrelated props or different filters. Each must complement all three captions and honor privacy. Leave overlays empty unless they add a genuinely different thought. The first concept must match the top-level frame.' : 'Keep one coherent timed storyboard; caption alternatives must match its actual scenes.'}` : ''}
 ${context}
 Return JSON shaped as:
@@ -213,7 +214,7 @@ export default async function coach(req: Request, context: Context) {
     return response({ error: "The draft is too large for this coaching request." }, 413);
   }
 
-  const model = Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+  const model = (body.action === "content" ? (Netlify.env.get("GEMINI_CONTENT_MODEL") || "gemini-3.5-flash") : undefined) || Netlify.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   const { systemInstruction, prompt } = body.action === 'image' ? { systemInstruction: '', prompt: '' } : promptFor(body.action, payload)!;
 
   let imageStage = 'generation';
@@ -272,7 +273,7 @@ export default async function coach(req: Request, context: Context) {
         result = await generateContent({
           model,
           contents: prompt + (attempt ? `\nRepair these failed checks without inventing facts: ${repairIssues.join(" ") || "Return complete, clean JSON with no duplicate blocks."}. Correct only failed checks and preserve the rest. Previous draft: ${previousDraft}` : ""),
-          config: { systemInstruction, temperature: attempt ? copyEngine.temperatures.repair : body.action === "content" ? copyEngine.temperatures.content : body.action === "feedback" ? 0.2 : 0.6, responseMimeType: "application/json", ...(contentSignal ? { abortSignal: contentSignal } : {}), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: body.action === 'feedback' ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL } } : {}) },
+          config: { systemInstruction, temperature: attempt ? copyEngine.temperatures.repair : body.action === "content" ? copyEngine.temperatures.content : body.action === "feedback" ? 0.2 : 0.6, responseMimeType: "application/json", ...(contentSignal ? { abortSignal: contentSignal } : {}), ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: ['feedback', 'content'].includes(body.action) ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL } } : {}) },
         });
       } catch (error) {
         if (!bestCopy) throw error;
