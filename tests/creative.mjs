@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { campaignTypeIssues, narrativeIssues, presentationIssues, imagePrompt, imageReviewPrompt, normalizeGeneratedTypography } from '../shared/creative.mjs';
+import { campaignTypeIssues, narrativeIssues, presentationIssues, imagePrompt, imageReviewPrompt, imageRepairPrompt, normalizeGeneratedTypography } from '../shared/creative.mjs';
 import { outputText } from '../src/report.js';
 import { BRIEF_FIELDS } from '../shared/brief.mjs';
 const story = 'Setup: Maya is a sophomore who signed up for Read to Rise after seeing a flyer in the campus library. She has never volunteered before and is not sure she has anything to offer. Tension: At the two-hour training she worries she is not a strong enough reader herself to help a second grader. She almost leaves early. Resolution: The trainer pairs her with a quiet eight-year-old who loves dinosaur books. They laugh through the first hour together, and Maya signs up for the full semester.';
@@ -48,3 +48,7 @@ assert(imagePrompt(scene).includes('not the whole story or a collage'));
 assert(imageReviewPrompt(scene).includes('Judge only this scene'));
 assert(imageReviewPrompt(scene).includes('do not demand action in every frame'));
 assert(imageReviewPrompt(scene).includes('identifiable child faces only when the brief prohibits them'));
+
+assert(!imagePrompt(scene).includes(story), 'Storyboard rendering must not import events from the whole story.');
+assert(imagePrompt(scene).includes('does not require its product in every frame'));
+assert(imageRepairPrompt('Cooler incorrectly beside queue.').includes('mistakes to REMOVE'));
