@@ -288,7 +288,7 @@ function App() {
   };
   const generateImage = index => run('image', async signal => {
     const frame = content.frames[index];
-    const result = await requestCoach('image', { prompt: frame.visual, visualStyle: project.visualStyle, context: arcText, brief: briefText(lockedBrief), frame: index + 1, aspectRatio: deliverable === 'video' ? '9:16' : '1:1' }, signal);
+    const result = await requestCoach('image', { prompt: frame.visual, deliverable: deliverable === 'video' ? 'Instagram Video Storyboard' : 'Instagram Image Post', sceneCount: content.frames.length, visualStyle: project.visualStyle, context: arcText, brief: briefText(lockedBrief), frame: index + 1, aspectRatio: deliverable === 'video' ? '9:16' : '1:1' }, signal);
     if (signal.aborted) return;
     await storeImage(index, result.dataUrl, 'AI-generated', signal);
     if (signal.aborted) return;

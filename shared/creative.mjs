@@ -55,6 +55,7 @@ export function imagePrompt(payload) {
   return `Art-direct ONE Instagram image for this student's fictional campaign. The goal is a vivid story moment that feels relevant to its audience.
 VISUAL TREATMENT: ${style}
 APPROVED SHOT TO EXECUTE: ${payload.prompt}
+${payload.deliverable === 'Instagram Video Storyboard' ? `STORYBOARD: This is scene ${payload.frame || 1} of ${payload.sceneCount || 'several'}. Depict only this scene as one still keyframe, not the whole story or a collage. Script, sound, timing and on-screen text are added separately.` : ''}
 STUDENT STORY (source of actions and details, not text to print): ${payload.context || ''}
 BRIEF AND CONSTRAINTS: ${payload.brief || ''}
 Create one intentional focal point, an interesting viewpoint and visible action or tension. Compose for the requested crop. Preserve every brief constraint, particularly child privacy; show a child's hands, back or book rather than an identifiable face when faces are prohibited. Never invent testimony or proof.
@@ -67,4 +68,14 @@ export function normalizeGeneratedTypography(value) {
   if (Array.isArray(value)) return value.map(normalizeGeneratedTypography);
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeGeneratedTypography(item)]));
   return value;
+}
+
+export function imageReviewPrompt(payload) {
+  return `Review this generated classroom campaign image against the approved shot and explicit brief constraints.
+APPROVED SHOT: ${payload.prompt}
+${payload.deliverable === 'Instagram Video Storyboard' ? `This is scene ${payload.frame || 1} of ${payload.sceneCount || 'several'} of a storyboard. Judge only this scene's still keyframe. Do not require other scenes, the entire narrative, motion, audio, timing, CTA, caption or on-screen text to appear in this image.` : 'This is a single Instagram post image. Caption and overlays are added separately.'}
+STORY (background context, not a checklist of objects to include): ${payload.context || ''}
+BRIEF: ${payload.brief || ''}
+Reject visible readable words or numbers on props, fabricated documentation/testimony/proof, unsupported claims, and identifiable child faces only when the brief prohibits them. Blank notebooks, generic unbranded packaging, abstract unreadable marks, ordinary scene-setting details, and adults are allowed unless explicitly prohibited. Do not infer identities, claims or records from an ambiguous visual.
+Reject a clearly unrelated composition or clear mismatch with the approved shot/treatment (${payload.visualStyle || 'candid'}). A quiet establishing shot, close-up, still object or reflective moment is valid when the approved scene requests it; do not demand action in every frame. Do not reject for subjective aesthetic preferences or for omitting details belonging to other scenes. Report only concrete visible violations and cite the relevant constraint. Never invent violations. Return JSON: {"usable":true,"issues":[]} with short specific issues when false.`;
 }

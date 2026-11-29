@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { campaignTypeIssues, narrativeIssues, presentationIssues, imagePrompt, normalizeGeneratedTypography } from '../shared/creative.mjs';
+import { campaignTypeIssues, narrativeIssues, presentationIssues, imagePrompt, imageReviewPrompt, normalizeGeneratedTypography } from '../shared/creative.mjs';
 import { outputText } from '../src/report.js';
 import { BRIEF_FIELDS } from '../shared/brief.mjs';
 const story = 'Setup: Maya is a sophomore who signed up for Read to Rise after seeing a flyer in the campus library. She has never volunteered before and is not sure she has anything to offer. Tension: At the two-hour training she worries she is not a strong enough reader herself to help a second grader. She almost leaves early. Resolution: The trainer pairs her with a quiet eight-year-old who loves dinosaur books. They laugh through the first hour together, and Maya signs up for the full semester.';
@@ -41,3 +41,10 @@ assert(config.editorialReview.includes('actual scene copy or visible action'));
 assert(config.storyAdaptation.includes('NOT including every supplied fact'));
 assert(config.formats['Instagram Video Storyboard'].includes('not a brochure divided into panels'));
 console.log('PASS: legacy source-mapping diagnostics, opening/overlay checks, campaign categories, visible Do label, image treatments/text restrictions and em-dash-free export heading.');
+
+const scene = { deliverable: 'Instagram Video Storyboard', frame: 2, sceneCount: 4, prompt: 'A quiet close-up of hands over a blank book.', context: story };
+assert(imagePrompt(scene).includes('scene 2 of 4'));
+assert(imagePrompt(scene).includes('not the whole story or a collage'));
+assert(imageReviewPrompt(scene).includes('Judge only this scene'));
+assert(imageReviewPrompt(scene).includes('do not demand action in every frame'));
+assert(imageReviewPrompt(scene).includes('identifiable child faces only when the brief prohibits them'));
