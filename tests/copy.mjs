@@ -50,3 +50,13 @@ assert(!copyIssues(clockVideo, { ...settings, deliverable: 'Instagram Video Stor
 assert(!copyIssues(video, { ...settings, deliverable: 'Instagram Video Storyboard', duration: 15, sceneCount: 3 }).some(issue => /consecutive|must end|scenes/.test(issue)));
 assert(copyIssues(video, { ...settings, deliverable: 'Instagram Video Storyboard', duration: 20, sceneCount: 3 }).some(issue => issue.includes('end at 20')));
 console.log('PASS: all six briefs, mandatory detail, unapproved numbers, banned language, caption settings and storyboard duration; no separate opening approval.');
+
+const waitingCopy = { primaryText: 'Coffee or class?\nWaiting means risking being late.\nTry a can.', headline: 'The choice', cta: 'Try a can.', frames: [] };
+for (const story of ['Maya faces a slow cafe line before her quiz.', 'Maya sees a coffee line.', 'Maya is standing in line.', 'The line is moving slowly.']) {
+  assert(!copyIssues(waitingCopy, { story }).some(i => i.includes('crowding')), 'An approved service line supports waiting: ' + story);
+}
+for (const story of ['Maya reads a line of notes.', 'Maya closes her notebook.', 'Maya follows a line on a map.']) {
+  assert(copyIssues(waitingCopy, { story }).some(i => i.includes('crowding')), 'A text or map line does not authorize a queue: ' + story);
+}
+assert(copyIssues({ ...waitingCopy, primaryText: waitingCopy.primaryText.replace('Waiting', 'Crowding') }, { story: 'A slow cafe line.' }).some(i => i.includes('crowding')), 'A line does not authorize invented crowding.');
+assert(copyIssues({ ...waitingCopy, primaryText: waitingCopy.primaryText.replace('Waiting', 'Endless searching') }, { story: 'A slow cafe line.' }).some(i => i.includes('crowding')), 'A line does not authorize invented endless searching.');

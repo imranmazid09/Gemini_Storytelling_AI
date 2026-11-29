@@ -65,7 +65,11 @@ export function copyIssues(result, payload) {
   const brief = briefFields(payload);
   const source = [payload.brief, JSON.stringify(brief), payload.story].join(' ');
   const narrativeSource = normalize([brief.background, brief.audience, brief.reasonToBelieve, payload.story].join(' '));
-  if (/\b(crowded|crowding|queues?|waiting|endless searching)\b/i.test(creative) && !/\b(crowded|crowding|queues?|waiting|endless searching)\b/i.test(narrativeSource)) issues.push('Remove crowding, queues or waiting not supplied in the brief or approved story.');
+  const sourceHasLine = /\b(?:caf[eé]|coffee|checkout|ticket|customer|service|slow|long)\s+(?:[a-z]+\s+){0,2}line\b|\b(?:standing|waiting|wait|stuck)\s+in\s+(?:a\s+|the\s+)?line\b|\bline\s+(?:is\s+)?(?:slow|moving slowly|wraps|stretches)\b/i.test(narrativeSource);
+  const unsupportedCrowding = /\b(?:crowded|crowding)\b/i.test(creative) && !/\b(?:crowded|crowding)\b/i.test(narrativeSource);
+  const unsupportedWaiting = /\b(?:queues?|waiting)\b/i.test(creative) && !/\b(?:queues?|waiting)\b/i.test(narrativeSource) && !sourceHasLine;
+  const unsupportedSearching = /\bendless searching\b/i.test(creative) && !/\bendless searching\b/i.test(narrativeSource);
+  if (unsupportedCrowding || unsupportedWaiting || unsupportedSearching) issues.push('Remove crowding, queues or waiting not supplied in the brief or approved story.');
   const approvedNumbers = new Set(numberText(source).match(/\b\d+(?:[.,]\d+)?\b/g) || []);
   const newNumbers = [...new Set((numberText(creative, true).match(/\b\d+(?:[.,]\d+)?\b/g) || []).filter(number => !approvedNumbers.has(number)))];
   if (newNumbers.length) {
