@@ -64,7 +64,7 @@ function RequestProgress({ name, startedAt, timeoutMs, saveError, onCancel }) {
     const timer = setInterval(refresh, 1000);
     return () => clearInterval(timer);
   }, [startedAt]);
-  const title = { brief: 'Generating your creative brief...', feedback: 'Reviewing your story...', content: 'Generating your content draft...', image: 'Creating and checking your image...', upload: 'Saving your image...', submission: 'Preparing your submission...', production: 'Building your production package...', export: 'Preparing your verified record...', localExport: 'Preparing your local record...' }[name];
+  const title = { brief: 'Generating your creative brief...', feedback: 'Reviewing your story...', content: 'Generating your content draft...', image: 'Creating your image...', upload: 'Saving your image...', submission: 'Preparing your submission...', production: 'Building your production package...', export: 'Preparing your verified record...', localExport: 'Preparing your local record...' }[name];
   return <div className="request-status" role="status" aria-live="polite" aria-label="Request progress"><Spinner /><div><b>{title}</b><p>{saveError ? 'Autosave is unavailable; keep this tab open.' : 'Your work is saved in this browser.'} Waiting limit: {timeoutMs / 1000} seconds. <span aria-live="off">Elapsed: {elapsed} seconds.</span></p>{name === 'image' && elapsed >= 20 && <p>Still waiting for image generation or review. You can cancel safely and retry.</p>}<small>{['brief', 'feedback', 'content', 'image', 'production'].includes(name) && 'Temporary AI service errors are retried automatically within this limit. '}A paused tab checks the timeout when you return.</small></div><button className="secondary-button" onClick={onCancel}>Cancel request</button></div>;
 }
 
@@ -179,7 +179,6 @@ function App() {
     catch (failure) {
       if (activeRequest.current?.controller !== controller) return;
       const details = failureDetails(failure);
-      if (name === 'image' && details.failureCategory === 'service-or-connection-error') details.explanation += ' No image-review rejection was confirmed.';
       setError(name === 'image' ? `${details.explanation} Your story, captions and choices are preserved. Use Generate or Regenerate beside the image to retry.` : failure?.message || 'The request failed. Your work is safe; try again.');
       setRetryAction(name); record('Request failed', `${name}: ${details.explanation}`, { requestAction: name, ...details, elapsedMs: Math.max(0, Date.now() - deadline.startedAt), timeoutMs });
     } finally {
